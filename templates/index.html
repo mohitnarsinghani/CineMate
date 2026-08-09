@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamPulse | Multi-OTT AI Recommendation Engine</title>
+    <meta name="description" content="Discover movies and web series across Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV, Apple TV with AI-powered TF-IDF recommendations.">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#090A0F',
+                        glassPanel: '#13151D',
+                        glassBorder: 'rgba(255, 255, 255, 0.08)',
+                        brandRed: '#E50914',
+                        brandPurple: '#8B5CF6',
+                        brandCyan: '#06B6D4'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- React & Babel Standalone -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            background-color: #090A0F;
+            color: #F3F4F6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Outfit', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090A0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+        .glass-card {
+            background: rgba(19, 21, 29, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card-hover:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .glow-red {
+            box-shadow: 0 0 25px rgba(229, 9, 20, 0.35);
+        }
+        .glow-purple {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#090A0F] text-gray-100 flex flex-col antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        // Header Component with Search Bar and Profile Dropdown
+        function Header({ search, setSearch, activeTab, setActiveTab, watchlistCount, onNavigateHome, onNavigateWatchlist }) {
+            const [profileOpen, setProfileOpen] = useState(false);
+            const searchInputRef = useRef(null);
+
+            useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (e.key === '/' && document.activeElement !== searchInputRef.current) {
+                        e.preventDefault();
+                        searchInputRef.current?.focus();
+                    }
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, []);
+
+            return (
+                <header class="sticky top-0 z-50 bg-[#090A0F]/90 backdrop-blur-xl border-b border-white/10 px-4 md:px-8 py-3 transition-all duration-300">
+                    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+                        
+                        {/* Left Brand Logo */}
+                        <div class="flex items-center gap-8">
+                            <button 
+                                onClick={onNavigateHome}
+                                class="flex items-center gap-2.5 group text-left focus:outline-none"
+                            >
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-pink-600 to-purple-600 flex items-center justify-center shadow-lg shadow-red-600/30 group-hover:scale-105 transition-transform duration-300">
+                                    <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="font-heading font-extrabold text-2xl tracking-tight bg-gradient-to-r from-red-500 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+                                        StreamPulse
+                                    </span>
+                                    <span class="text-[10px] tracking-wider uppercase text-gray-400 font-semibold -mt-1">
+                                        Multi-OTT AI Engine
+                                    </span>
+                                </div>
+                            </button>
+
+                            {/* Main Navigation Links */}
+                            <nav class="hidden md:flex items-center gap-1 bg-[#13151D] p-1.5 rounded-xl border border-white/10">
+                                <button 
+                                    onClick={onNavigateHome}
+                                    class={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${activeTab === 'explore' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}
+                                >
+                                    Explore Library
+                                </button>
+                                <button 
+                                    onClick={onNavigateWatchlist}
+                                    class={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-all ${activeTab === 'watchlist' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}
+                                >
+                                    <span>My Space</span>
+                                    {watchlistCount > 0 && (
+                                        <span class="px-1.5 py-0.5 text-[11px] font-bold bg-white text-red-600 rounded-full">
+                                            {watchlistCount}
+                                        </span>
+                                    )}
+                                </button>
+                            </nav>
+                        </div>
+
+                        {/* Center Search Bar (Large Centered Input) */}
+                        <div class="flex-1 max-w-2xl mx-auto relative hidden sm:block">
+                            <div class="relative flex items-center">
+                                <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-4 pointer-events-none"></i>
+                                <input
+                                    ref={searchInputRef}
+                                    type="text"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search movies, web series, directors, actors... (Press '/' to focus)"
+                                    class="w-full py-2.5 pl-11 pr-10 rounded-2xl bg-[#181a22] border border-white/10 text-white placeholder-gray-400 text-sm md:text-base focus:ring-2 focus:ring-red-500/30 focus:border-red-500/50 focus:outline-none transition-all"
+                                />
+                                {search ? (
+                                    <button 
+                                        onClick={() => setSearch('')}
+                                        class="absolute right-3 p-1 text-gray-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10"
+                                    >
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                ) : (
+                                    <kbd class="absolute right-3 hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-gray-400 bg-white/5 border border-white/10 rounded-md">
+                                        /
+                                    </kbd>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Top-Right Profile Avatar & Dropdown */}
+                        <div class="flex items-center gap-3">
+                            <button 
+                                onClick={onNavigateWatchlist}
+                                class="sm:hidden relative p-2 text-gray-300 hover:text-white rounded-xl bg-[#181a22] border border-white/10"
+                            >
+                                <i data-lucide="bookmark" class="w-5 h-5"></i>
+                                {watchlistCount > 0 && (
+                                    <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
+                                        {watchlistCount}
+                                    </span>
+                                )}
+                            </button>
+
+                            <div class="relative">
+                                <button
+                                    onClick={() => setProfileOpen(!profileOpen)}
+                                    class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#181a22] border border-white/10 hover:border-white/20 transition-all focus:outline-none"
+                                >
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-red-600 flex items-center justify-center font-bold text-white text-xs border border-white/20 shadow-md">
+                                        SP
+                                    </div>
+                                    <i data-lucide="chevron-down" class={`w-4 h-4 text-gray-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`}></i>
+                                </button>
+
+                                {profileOpen && (
+                                    <div class="absolute right-0 mt-2 w-56 rounded-2xl bg-[#13151D] border border-white/10 shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                                        <div class="px-4 py-2 border-b border-white/5">
+                                            <p class="text-xs font-semibold text-white">StreamPulse Member</p>
+                                            <p class="text-[11px] text-gray-400">AI Recommendation Engine</p>
+                                        </div>
+                                        <button 
+                                            onClick={() => { onNavigateWatchlist(); setProfileOpen(false); }}
+                                            class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2"
+                                        >
+                                            <i data-lucide="bookmark" class="w-4 h-4 text-red-500"></i>
+                                            <span>My Space ({watchlistCount})</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => { onNavigateHome(); setProfileOpen(false); }}
+                                            class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2"
+                                        >
+                                            <i data-lucide="compass" class="w-4 h-4 text-cyan-400"></i>
+                                            <span>Explore All Catalog</span>
+                                        </button>
+                                        <div class="border-t border-white/5 my-1"></div>
+                                        <button 
+                                            onClick={() => setProfileOpen(false)}
+                                            class="w-full text-left px-4 py-2 text-sm text-gray-400 hover:text-gray-200 hover:bg-white/5 flex items-center gap-2"
+                                        >
+                                            <i data-lucide="settings" class="w-4 h-4"></i>
+                                            <span>Engine Settings</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Mobile Search Input */}
+                    <div class="mt-2 sm:hidden">
+                        <div class="relative flex items-center">
+                            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none"></i>
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search movies, web series..."
+                                class="w-full py-2 pl-9 pr-8 rounded-xl bg-[#181a22] border border-white/10 text-white placeholder-gray-400 text-sm focus:ring-2 focus:ring-red-500/30 focus:outline-none"
+                            />
+                            {search && (
+                                <button 
+                                    onClick={() => setSearch('')}
+                                    class="absolute right-2.5 p-1 text-gray-400 hover:text-white"
+                                >
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </header>
+            );
+        }
+
+        // Main App Wrapper Placeholder
+        function App() {
+            const [search, setSearch] = useState('');
+            const [activeTab, setActiveTab] = useState('explore');
+            const [watchlist, setWatchlist] = useState([]);
+
+            return (
+                <div class="flex-1 flex flex-col">
+                    <Header 
+                        search={search}
+                        setSearch={setSearch}
+                        activeTab={activeTab}
+                        setActiveTab={setActiveTab}
+                        watchlistCount={watchlist.length}
+                        onNavigateHome={() => setActiveTab('explore')}
+                        onNavigateWatchlist={() => setActiveTab('watchlist')}
+                    />
+                    <main class="max-w-7xl mx-auto px-4 md:px-8 py-6 flex-1 w-full">
+                        <div class="p-8 text-center text-gray-400">
+                            Initializing StreamPulse Header & Navigation...
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        setTimeout(() => lucide.createIcons(), 100);
+    </script>
+</body>
+</html>
