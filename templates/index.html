@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamPulse | JioHotstar Multi-OTT Recommendation Engine</title>
+    <title>StreamPulse | Multi-OTT AI Recommendation Engine</title>
     <meta name="description" content="Discover movies and web series across Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV, Apple TV with AI-powered TF-IDF recommendations.">
     
     <!-- Google Fonts -->
@@ -19,10 +19,11 @@
             theme: {
                 extend: {
                     colors: {
-                        hotstarDark: '#0b0c0f',
+                        brandRed: '#E50914',
+                        hotstarDark: '#090A0F',
                         hotstarPanel: '#12141c',
                         hotstarSidebar: '#0f1014',
-                        hotstarAccent: '#0F86DC',
+                        hotstarAccent: '#E50914',
                         glassBorder: 'rgba(255, 255, 255, 0.08)'
                     },
                     fontFamily: {
@@ -44,7 +45,7 @@
     
     <style>
         body {
-            background-color: #0b0c0f;
+            background-color: #090A0F;
             color: #F3F4F6;
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
@@ -53,7 +54,7 @@
             font-family: 'Outfit', sans-serif;
         }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0b0c0f; }
+        ::-webkit-scrollbar-track { background: #090A0F; }
         ::-webkit-scrollbar-thumb { background: #1f2330; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #2e3447; }
         .glass-panel {
@@ -65,7 +66,7 @@
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen bg-[#0b0c0f] text-gray-100 antialiased selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen bg-[#090A0F] text-gray-100 antialiased selection:bg-red-600 selection:text-white">
     <div id="root"></div>
 
     <script type="text/babel">
@@ -73,173 +74,408 @@
 
         const PLATFORMS_FILTER_LIST = [
             { id: 'all', label: 'All OTTs' },
-            { id: 'JioHotstar', label: 'JioHotstar' },
             { id: 'Netflix', label: 'Netflix' },
-            { id: 'Amazon Prime Video', label: 'Amazon Prime' },
+            { id: 'Amazon Prime Video', label: 'Prime Video' },
+            { id: 'JioHotstar', label: 'JioHotstar' },
             { id: 'Zee5', label: 'ZEE5' },
             { id: 'Sony Liv', label: 'SonyLIV' },
             { id: 'Apple TV', label: 'Apple TV' },
             { id: 'Lionsgate Play', label: 'Lionsgate' }
         ];
 
-        // 1. JioHotstar Left Collapsible Floating Navigation Sidebar
-        function SidebarNav({ activeTab, setActiveTab, mediaType, setMediaType, watchlistCount, onOpenSearch }) {
+        const GENRE_CHIPS_LIST = [
+            'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Drama', 
+            'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller'
+        ];
+
+        // 1. Welcome / Landing Screen Overlay (Matching Reference 1 Left)
+        function WelcomeModal({ onGetStarted }) {
             return (
-                <aside class="fixed left-0 top-0 h-screen w-16 hover:w-56 transition-all duration-300 ease-in-out bg-[#0f1014]/95 backdrop-blur-xl z-50 border-r border-white/5 flex flex-col justify-between py-6 px-3 shadow-2xl group/sidebar">
-                    
-                    {/* Top Section: Logo & Primary Nav Items */}
-                    <div class="space-y-6">
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-300">
+                    <div class="relative w-full max-w-md bg-[#12141c] border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-8 text-center flex flex-col items-center space-y-6 my-auto">
                         
+                        {/* Background Poster Collage Effect */}
+                        <div class="absolute inset-0 opacity-15 pointer-events-none bg-cover bg-center" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=800')` }}></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#12141c] via-[#12141c]/90 to-transparent"></div>
+
+                        <div class="relative z-10 space-y-6 w-full">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-red-600 to-pink-600 flex items-center justify-center mx-auto shadow-xl shadow-red-600/40">
+                                <i data-lucide="play" class="w-8 h-8 text-white fill-white ml-1"></i>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h1 class="font-heading font-black text-3xl md:text-4xl text-white tracking-tight leading-tight">
+                                    Welcome to <br /><span class="text-red-500">StreamPulse</span>
+                                </h1>
+                                <p class="text-xs md:text-sm text-gray-400 max-w-xs mx-auto leading-relaxed">
+                                    One App, Endless Recommendations. Offering tailored content just for you!
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={onGetStarted}
+                                class="w-full py-4 rounded-2xl font-extrabold text-base bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-xl shadow-red-600/30 hover:scale-105 hover:brightness-110 transition-all duration-300 flex items-center justify-center gap-2"
+                            >
+                                <span>Get Started</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 2. Email Login & Signup Modal (Matching Reference 1 Center)
+        function AuthModal({ isOpen, onClose, onAuthSuccess }) {
+            const [isSignUp, setIsSignUp] = useState(false);
+            const [name, setName] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [showPassword, setShowPassword] = useState(false);
+            const [rememberMe, setRememberMe] = useState(true);
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                setTimeout(() => lucide.createIcons(), 100);
+            }, [isSignUp, showPassword]);
+
+            if (!isOpen) return null;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                const endpoint = isSignUp ? '/api/auth/register' : '/api/auth/login';
+                const payload = isSignUp ? { name, email, password } : { email, password };
+
+                fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                .then(({ status, body }) => {
+                    setLoading(false);
+                    if (status >= 400) {
+                        setError(body.error || 'Authentication failed');
+                    } else {
+                        onAuthSuccess(body.user);
+                        onClose();
+                    }
+                })
+                .catch(err => {
+                    setLoading(false);
+                    setError('Server connection error. Please try again.');
+                });
+            };
+
+            return (
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl animate-in fade-in duration-200">
+                    <div class="relative w-full max-w-md bg-[#12141c] border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-8 my-auto">
+                        
+                        {/* Close Button */}
+                        <button 
+                            onClick={onClose}
+                            class="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all"
+                        >
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+
+                        <div class="space-y-6">
+                            <div class="text-center space-y-1">
+                                <h2 class="font-heading font-black text-2xl md:text-3xl text-white tracking-tight">
+                                    {isSignUp ? 'Create Your Account' : 'Login to Your Account'}
+                                </h2>
+                                <p class="text-xs text-gray-400">
+                                    {isSignUp ? 'Sign up to unlock personalized AI recommendations' : 'Welcome back! Sign in to access your space'}
+                                </p>
+                            </div>
+
+                            {error && (
+                                <div class="p-3 rounded-xl bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-semibold text-center">
+                                    {error}
+                                </div>
+                            )}
+
+                            <form onSubmit={handleSubmit} class="space-y-4">
+                                {isSignUp && (
+                                    <div class="space-y-1">
+                                        <label class="text-xs font-semibold text-gray-300 block">Full Name</label>
+                                        <div class="relative flex items-center">
+                                            <i data-lucide="user" class="w-5 h-5 text-gray-400 absolute left-4"></i>
+                                            <input
+                                                type="text"
+                                                required
+                                                value={name}
+                                                onChange={(e) => setName(e.target.value)}
+                                                placeholder="Enter your name"
+                                                class="w-full py-3.5 pl-12 pr-4 rounded-xl bg-[#181a24] border border-white/10 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div class="space-y-1">
+                                    <label class="text-xs font-semibold text-gray-300 block">Email Address</label>
+                                    <div class="relative flex items-center">
+                                        <i data-lucide="mail" class="w-5 h-5 text-gray-400 absolute left-4"></i>
+                                        <input
+                                            type="email"
+                                            required
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            placeholder="Enter your email"
+                                            class="w-full py-3.5 pl-12 pr-4 rounded-xl bg-[#181a24] border border-white/10 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label class="text-xs font-semibold text-gray-300 block">Password</label>
+                                    <div class="relative flex items-center">
+                                        <i data-lucide="lock" class="w-5 h-5 text-gray-400 absolute left-4"></i>
+                                        <input
+                                            type={showPassword ? 'text' : 'password'}
+                                            required
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            placeholder="Enter your password"
+                                            class="w-full py-3.5 pl-12 pr-12 rounded-xl bg-[#181a24] border border-white/10 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            class="absolute right-4 text-gray-400 hover:text-white"
+                                        >
+                                            <i data-lucide={showPassword ? "eye-off" : "eye"} class="w-5 h-5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs pt-1">
+                                    <label class="flex items-center gap-2 cursor-pointer text-gray-300">
+                                        <input
+                                            type="checkbox"
+                                            checked={rememberMe}
+                                            onChange={(e) => setRememberMe(e.target.checked)}
+                                            class="rounded bg-[#181a24] border-white/20 text-red-600 focus:ring-red-500"
+                                        />
+                                        <span>Remember me</span>
+                                    </label>
+                                    <button type="button" class="text-red-500 hover:underline font-medium">
+                                        Forgot password?
+                                    </button>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    class="w-full py-3.5 rounded-xl font-bold text-base bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/30 hover:scale-[1.02] transition-all duration-200 mt-2 disabled:opacity-50"
+                                >
+                                    {loading ? 'Processing...' : isSignUp ? 'Sign Up' : 'Login'}
+                                </button>
+                            </form>
+
+                            {/* Social Logins */}
+                            <div class="space-y-4 pt-2">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="border-t border-white/10 w-full"></div>
+                                    <span class="bg-[#12141c] px-3 text-[11px] font-semibold text-gray-500 uppercase tracking-wider absolute">
+                                        Or Continue With
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-3 pt-2">
+                                    <button class="py-2.5 rounded-xl bg-[#181a24] border border-white/10 hover:border-white/20 flex items-center justify-center text-white hover:bg-white/5 transition-all">
+                                        <i data-lucide="facebook" class="w-5 h-5 text-blue-500 fill-blue-500"></i>
+                                    </button>
+                                    <button class="py-2.5 rounded-xl bg-[#181a24] border border-white/10 hover:border-white/20 flex items-center justify-center text-white hover:bg-white/5 transition-all">
+                                        <i data-lucide="chrome" class="w-5 h-5 text-red-400"></i>
+                                    </button>
+                                    <button class="py-2.5 rounded-xl bg-[#181a24] border border-white/10 hover:border-white/20 flex items-center justify-center text-white hover:bg-white/5 transition-all">
+                                        <i data-lucide="apple" class="w-5 h-5 text-white fill-white"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-gray-400 pt-2">
+                                <span>{isSignUp ? 'Already have an account?' : "Don't have an account?"}</span>{' '}
+                                <button
+                                    type="button"
+                                    onClick={() => { setIsSignUp(!isSignUp); setError(''); }}
+                                    class="text-red-500 font-bold hover:underline"
+                                >
+                                    {isSignUp ? 'Login' : 'Sign Up'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Left Floating Navigation Sidebar
+        function SidebarNav({ activeTab, setActiveTab, mediaType, setMediaType, watchlistCount, user, onOpenAuth, onLogout }) {
+            return (
+                <aside class="fixed left-0 top-0 h-screen w-16 hover:w-56 transition-all duration-300 ease-in-out bg-[#0f1014]/95 backdrop-blur-xl z-40 border-r border-white/5 flex flex-col justify-between py-6 px-3 shadow-2xl group/sidebar">
+                    
+                    <div class="space-y-6">
                         {/* Brand Logo */}
                         <button 
                             onClick={() => { setActiveTab('explore'); setMediaType('all'); }} 
                             class="flex items-center gap-3.5 px-2 w-full text-left focus:outline-none group/logo"
                         >
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover/logo:scale-105 transition-transform flex-shrink-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-pink-600 to-purple-600 flex items-center justify-center shadow-lg shadow-red-600/30 group-hover/logo:scale-105 transition-transform flex-shrink-0">
                                 <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
                             </div>
                             <div class="flex flex-col opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap overflow-hidden">
-                                <span class="font-heading font-black text-xl tracking-tight bg-gradient-to-r from-blue-400 via-cyan-300 to-white bg-clip-text text-transparent">
+                                <span class="font-heading font-black text-xl tracking-tight bg-gradient-to-r from-red-500 via-pink-400 to-white bg-clip-text text-transparent">
                                     StreamPulse
                                 </span>
-                                <span class="text-[9px] tracking-widest uppercase text-blue-400 font-bold -mt-1">
-                                    JioHotstar Edition
+                                <span class="text-[9px] tracking-widest uppercase text-red-500 font-bold -mt-1">
+                                    Multi-OTT AI
                                 </span>
                             </div>
                         </button>
 
-                        {/* Navigation List */}
                         <nav class="space-y-1.5 pt-2">
-                            
-                            {/* Home */}
                             <button
                                 onClick={() => { setActiveTab('explore'); setMediaType('all'); }}
                                 class={`w-full flex items-center gap-4 px-3 py-3 rounded-xl font-medium text-sm transition-all duration-200 relative ${
                                     activeTab === 'explore' && mediaType === 'all'
-                                        ? 'bg-blue-600/15 text-blue-400 font-bold shadow-md shadow-blue-600/10'
+                                        ? 'bg-red-600/15 text-red-400 font-bold'
                                         : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                             >
                                 {activeTab === 'explore' && mediaType === 'all' && (
-                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-r-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)]"></div>
                                 )}
                                 <i data-lucide="home" class="w-5 h-5 flex-shrink-0"></i>
-                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                                    Home
-                                </span>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">Home</span>
                             </button>
 
-                            {/* Search */}
                             <button
-                                onClick={onOpenSearch}
+                                onClick={() => setActiveTab('search')}
                                 class={`w-full flex items-center gap-4 px-3 py-3 rounded-xl font-medium text-sm transition-all duration-200 relative ${
                                     activeTab === 'search'
-                                        ? 'bg-blue-600/15 text-blue-400 font-bold shadow-md shadow-blue-600/10'
+                                        ? 'bg-red-600/15 text-red-400 font-bold'
                                         : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                             >
                                 {activeTab === 'search' && (
-                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-r-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)]"></div>
                                 )}
                                 <i data-lucide="search" class="w-5 h-5 flex-shrink-0"></i>
-                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                                    Search
-                                </span>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">Search</span>
                             </button>
 
-                            {/* TV / Web Series */}
                             <button
                                 onClick={() => { setActiveTab('explore'); setMediaType('tv'); }}
                                 class={`w-full flex items-center gap-4 px-3 py-3 rounded-xl font-medium text-sm transition-all duration-200 relative ${
                                     activeTab === 'explore' && mediaType === 'tv'
-                                        ? 'bg-blue-600/15 text-blue-400 font-bold shadow-md shadow-blue-600/10'
+                                        ? 'bg-red-600/15 text-red-400 font-bold'
                                         : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                             >
                                 {activeTab === 'explore' && mediaType === 'tv' && (
-                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-r-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)]"></div>
                                 )}
                                 <i data-lucide="tv" class="w-5 h-5 flex-shrink-0"></i>
-                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                                    TV & Series
-                                </span>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">TV & Series</span>
                             </button>
 
-                            {/* Movies */}
                             <button
                                 onClick={() => { setActiveTab('explore'); setMediaType('movie'); }}
                                 class={`w-full flex items-center gap-4 px-3 py-3 rounded-xl font-medium text-sm transition-all duration-200 relative ${
                                     activeTab === 'explore' && mediaType === 'movie'
-                                        ? 'bg-blue-600/15 text-blue-400 font-bold shadow-md shadow-blue-600/10'
+                                        ? 'bg-red-600/15 text-red-400 font-bold'
                                         : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                             >
                                 {activeTab === 'explore' && mediaType === 'movie' && (
-                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-r-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)]"></div>
                                 )}
                                 <i data-lucide="film" class="w-5 h-5 flex-shrink-0"></i>
-                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                                    Movies
-                                </span>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">Movies</span>
                             </button>
 
-                            {/* Categories */}
                             <button
                                 onClick={() => setActiveTab('categories')}
                                 class={`w-full flex items-center gap-4 px-3 py-3 rounded-xl font-medium text-sm transition-all duration-200 relative ${
                                     activeTab === 'categories'
-                                        ? 'bg-blue-600/15 text-blue-400 font-bold shadow-md shadow-blue-600/10'
+                                        ? 'bg-red-600/15 text-red-400 font-bold'
                                         : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                             >
                                 {activeTab === 'categories' && (
-                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-r-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                                    <div class="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)]"></div>
                                 )}
                                 <i data-lucide="layout-grid" class="w-5 h-5 flex-shrink-0"></i>
-                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                                    Categories
-                                </span>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">Categories</span>
                             </button>
                         </nav>
                     </div>
 
-                    {/* Bottom Section: My Space / Watchlist */}
-                    <div class="border-t border-white/5 pt-4 space-y-1">
+                    <div class="border-t border-white/5 pt-4 space-y-2">
                         <button
                             onClick={() => setActiveTab('watchlist')}
                             class={`w-full flex items-center justify-between px-3 py-3 rounded-xl font-medium text-sm transition-all duration-200 relative ${
                                 activeTab === 'watchlist'
-                                    ? 'bg-blue-600/15 text-blue-400 font-bold shadow-md shadow-blue-600/10'
+                                    ? 'bg-red-600/15 text-red-400 font-bold'
                                     : 'text-gray-400 hover:text-white hover:bg-white/5'
                             }`}
                         >
                             {activeTab === 'watchlist' && (
-                                <div class="absolute left-0 top-2 bottom-2 w-1 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-r-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                                <div class="absolute left-0 top-2 bottom-2 w-1 bg-red-600 rounded-r-full shadow-[0_0_8px_rgba(229,9,20,0.8)]"></div>
                             )}
                             <div class="flex items-center gap-4">
-                                <i data-lucide="bookmark" class="w-5 h-5 flex-shrink-0"></i>
-                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                                    My Space
-                                </span>
+                                <i data-lucide="heart" class="w-5 h-5 flex-shrink-0 text-red-500"></i>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">My Space</span>
                             </div>
                             {watchlistCount > 0 && (
-                                <span class="px-2 py-0.5 text-[10px] font-extrabold bg-blue-500 text-white rounded-full opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                                <span class="px-2 py-0.5 text-[10px] font-extrabold bg-red-600 text-white rounded-full opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
                                     {watchlistCount}
                                 </span>
                             )}
                         </button>
+
+                        {/* User Login Status */}
+                        {user ? (
+                            <button
+                                onClick={onLogout}
+                                title="Sign Out"
+                                class="w-full flex items-center gap-4 px-3 py-3 rounded-xl font-medium text-sm text-gray-400 hover:text-red-400 hover:bg-white/5 transition-all"
+                            >
+                                <i data-lucide="log-out" class="w-5 h-5 flex-shrink-0"></i>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap truncate text-xs font-bold">
+                                    Logout ({user.name})
+                                </span>
+                            </button>
+                        ) : (
+                            <button
+                                onClick={onOpenAuth}
+                                class="w-full flex items-center gap-4 px-3 py-3 rounded-xl font-bold text-sm text-white bg-red-600/20 hover:bg-red-600 border border-red-500/30 transition-all"
+                            >
+                                <i data-lucide="user" class="w-5 h-5 flex-shrink-0"></i>
+                                <span class="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                                    Login
+                                </span>
+                            </button>
+                        )}
                     </div>
                 </aside>
             );
         }
 
-        // Top Filter Header Section
-        function TopHeaderFilterBar({ selectedOtt, setSelectedOtt, activeTab, mediaType, totalResults }) {
+        // Top Filter Bar with Red Solid Pill Filter Buttons
+        function TopHeaderFilterBar({ selectedOtt, setSelectedOtt, user, onOpenAuth }) {
             return (
-                <header class="sticky top-0 z-40 bg-[#0b0c0f]/90 backdrop-blur-md border-b border-white/5 py-3 px-4 md:px-8 transition-all">
+                <header class="sticky top-0 z-30 bg-[#090A0F]/90 backdrop-blur-md border-b border-white/5 py-3 px-4 md:px-8 transition-all">
                     <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
                         
-                        {/* Horizontal Scroll OTT Filters */}
+                        {/* Red Active Pill Buttons */}
                         <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar py-1">
                             {PLATFORMS_FILTER_LIST.map((item) => {
                                 const isSelected = selectedOtt.toLowerCase() === item.id.toLowerCase();
@@ -247,9 +483,9 @@
                                     <button
                                         key={item.id}
                                         onClick={() => setSelectedOtt(item.id)}
-                                        class={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-300 ${
+                                        class={`px-5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all duration-300 ${
                                             isSelected 
-                                                ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white border-transparent shadow-lg shadow-blue-500/25 scale-105' 
+                                                ? 'bg-red-600 text-white border-transparent shadow-lg shadow-red-600/40 scale-105' 
                                                 : 'bg-[#12141c] text-gray-300 border-white/10 hover:border-white/20 hover:text-white'
                                         }`}
                                     >
@@ -259,11 +495,23 @@
                             })}
                         </div>
 
-                        {/* Total Count Info Badge */}
-                        <div class="hidden sm:flex items-center gap-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-mono text-gray-400 bg-[#12141c] border border-white/5">
-                                {totalResults} Titles Catalogued
-                            </span>
+                        {/* User Login Header Action */}
+                        <div class="flex items-center gap-3">
+                            {user ? (
+                                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#12141c] border border-white/10">
+                                    <div class="w-6 h-6 rounded-full bg-red-600 text-white font-bold text-xs flex items-center justify-center">
+                                        {user.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span class="text-xs font-semibold text-white hidden sm:inline">{user.name}</span>
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={onOpenAuth}
+                                    class="px-4 py-1.5 rounded-full text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/30 transition-transform"
+                                >
+                                    Sign In
+                                </button>
+                            )}
                         </div>
                     </div>
                 </header>
@@ -277,9 +525,7 @@
 
             return (
                 <div class="relative w-full h-[65vh] min-h-[460px] max-h-[640px] rounded-3xl overflow-hidden my-4 border border-white/10 shadow-2xl group">
-                    
-                    {/* Multi-directional Dark Gradient Fades */}
-                    <div class="absolute inset-0 bg-[#0b0c0f]">
+                    <div class="absolute inset-0 bg-[#090A0F]">
                         {!imgError && movie.poster ? (
                             <img 
                                 src={movie.poster} 
@@ -288,55 +534,51 @@
                                 class="w-full h-full object-cover object-top opacity-55 filter brightness-90 group-hover:scale-105 transition-transform duration-700 ease-out" 
                             />
                         ) : (
-                            <div class="w-full h-full bg-gradient-to-tr from-slate-950 via-indigo-950 to-blue-950 opacity-80"></div>
+                            <div class="w-full h-full bg-gradient-to-tr from-slate-950 via-red-950 to-purple-950 opacity-80"></div>
                         )}
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0c0f] via-[#0b0c0f]/60 to-transparent"></div>
-                        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0c0f] via-[#0b0c0f]/85 to-transparent w-full md:w-3/4"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/60 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#090A0F] via-[#090A0F]/85 to-transparent w-full md:w-3/4"></div>
                     </div>
 
-                    {/* Banner Content Details */}
                     <div class="relative h-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-end pb-12 z-10">
                         <div class="max-w-2xl space-y-4">
-                            
-                            {/* Badges */}
                             <div class="flex flex-wrap items-center gap-2.5">
-                                <span class="px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-blue-600 text-white shadow-lg shadow-blue-600/40">
+                                <span class="px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-red-600 text-white shadow-lg shadow-red-600/40">
                                     TOP 10 FEATURED
                                 </span>
                                 <span class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 98% MATCH
                                 </span>
-                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">{movie.media_type}</span>
-                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">{movie.year}</span>
+                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-gray-200 border border-white/10">{movie.media_type}</span>
+                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-white/10 text-gray-200 border border-white/10">{movie.year}</span>
                                 <span class="px-3 py-1 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> {movie.rating} / 10 IMDb
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> {movie.rating} / 10
                                 </span>
                             </div>
 
                             <h1 class="text-3xl md:text-5xl lg:text-6xl font-black font-heading text-white tracking-tight leading-none drop-shadow-2xl">{movie.title}</h1>
-                            <p class="text-xs md:text-sm font-semibold text-cyan-400 tracking-wide uppercase">{movie.genre}</p>
+                            <p class="text-xs md:text-sm font-semibold text-red-400 tracking-wide uppercase">{movie.genre}</p>
                             <p class="text-xs md:text-sm text-gray-300 line-clamp-3 leading-relaxed font-light">{movie.overview}</p>
 
-                            {/* Action Buttons */}
                             <div class="flex flex-wrap items-center gap-4 pt-3">
                                 <a 
                                     href={movie.primary_link} 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
-                                    class={`px-7 py-3.5 rounded-xl font-extrabold text-sm md:text-base flex items-center gap-2.5 shadow-xl transition-all duration-300 bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-blue-600 to-cyan-500'} text-white hover:scale-105 hover:brightness-110 shadow-blue-500/30`}
+                                    class={`px-7 py-3.5 rounded-2xl font-extrabold text-sm md:text-base flex items-center gap-2.5 shadow-xl transition-all duration-300 bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-red-600 to-pink-600'} text-white hover:scale-105 hover:brightness-110 shadow-red-600/30`}
                                 >
                                     <i data-lucide="play" class="w-5 h-5 fill-white"></i> Watch on {movie.primary_ott}
                                 </a>
                                 <button 
                                     onClick={() => onToggleWatchlist(movie)} 
-                                    class={`px-6 py-3.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all border backdrop-blur-md ${isInWatchlist ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-300' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
+                                    class={`px-6 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 transition-all border backdrop-blur-md ${isInWatchlist ? 'bg-red-600/40 border-red-500 text-white' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
                                 >
-                                    <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-5 h-5"></i>
-                                    <span>{isInWatchlist ? 'In Watchlist' : 'Watchlist'}</span>
+                                    <i data-lucide="heart" class={`w-5 h-5 ${isInWatchlist ? 'fill-red-500 text-red-500' : ''}`}></i>
+                                    <span>{isInWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
                                 </button>
                                 <button 
                                     onClick={() => onSelectMovie(movie.id)} 
-                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm bg-[#12141c] hover:bg-[#1a1c28] border border-white/10 text-gray-300 hover:text-white transition-all"
+                                    class="px-6 py-3.5 rounded-2xl font-semibold text-sm bg-[#12141c] hover:bg-[#1a1c28] border border-white/10 text-gray-300 hover:text-white transition-all"
                                 >
                                     More Info
                                 </button>
@@ -347,120 +589,28 @@
             );
         }
 
-        // 3. 16:9 Landscape Backdrop Card (Hotstar Style for Top Rows / Search / Featured)
-        function LandscapeMovieCard({ movie, onSelectMovie, onToggleWatchlist, isInWatchlist, rank }) {
-            const [imgError, setImgError] = useState(false);
-
-            return (
-                <div 
-                    onClick={() => onSelectMovie(movie.id)}
-                    class="group relative aspect-video w-full rounded-2xl bg-[#12141c] border border-white/10 overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-blue-500/20 hover:border-blue-500/40 hover:scale-105 transition-all duration-300 ease-out cursor-pointer z-10 hover:z-20"
-                >
-                    {/* Backdrop / Poster Image */}
-                    {!imgError && movie.poster ? (
-                        <img 
-                            src={movie.poster} 
-                            alt={movie.title} 
-                            onError={() => setImgError(true)} 
-                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out brightness-95" 
-                        />
-                    ) : (
-                        <div class="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-center">
-                            <i data-lucide="film" class="w-8 h-8 text-blue-400 mx-auto mt-2"></i>
-                            <h4 class="font-heading font-extrabold text-sm text-white line-clamp-2">{movie.title}</h4>
-                            <span class="text-[10px] text-gray-400">{movie.year}</span>
-                        </div>
-                    )}
-
-                    {/* Dark Bottom Gradient Overlay */}
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
-
-                    {/* Top Badges */}
-                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-20">
-                        {rank ? (
-                            <span class={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shadow-lg border backdrop-blur-md ${
-                                rank === 1 ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 text-black border-amber-200' :
-                                rank === 2 ? 'bg-gradient-to-tr from-slate-300 to-slate-100 text-black border-slate-100' :
-                                rank === 3 ? 'bg-gradient-to-tr from-amber-700 to-amber-500 text-white border-amber-400' :
-                                'bg-black/80 text-white border-white/20'
-                            }`}>
-                                #{rank}
-                            </span>
-                        ) : <div></div>}
-
-                        <span class={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider shadow-lg border backdrop-blur-md bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-gray-800 to-gray-900'} ${movie.primary_badge?.border || 'border-white/20'} ${movie.primary_badge?.text || 'text-white'}`}>
-                            {movie.primary_ott}
-                        </span>
-                    </div>
-
-                    {/* Bottom Details & Hover Action Controls */}
-                    <div class="absolute bottom-0 left-0 right-0 p-3.5 z-20 flex flex-col justify-end">
-                        <h3 class="font-heading font-bold text-sm text-white line-clamp-1 group-hover:text-blue-400 transition-colors drop-shadow">
-                            {movie.title}
-                        </h3>
-
-                        <div class="flex items-center justify-between text-[11px] text-gray-300 mt-1">
-                            <div class="flex items-center gap-2">
-                                <span class="font-semibold text-amber-400 flex items-center gap-0.5">
-                                    <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> {movie.rating}
-                                </span>
-                                <span>•</span>
-                                <span>{movie.year}</span>
-                                <span>•</span>
-                                <span class="truncate max-w-[90px]">{movie.genre_list?.[0] || 'Drama'}</span>
-                            </div>
-                        </div>
-
-                        {/* Hover reveal Watch & Watchlist button */}
-                        <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                            <a 
-                                href={movie.primary_link} 
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                onClick={(e) => e.stopPropagation()} 
-                                class="flex-1 py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md"
-                            >
-                                <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> Watch
-                            </a>
-                            <button 
-                                onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }} 
-                                class={`p-1.5 rounded-lg border backdrop-blur-md transition-all ${isInWatchlist ? 'bg-emerald-600/40 border-emerald-500 text-emerald-300' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
-                            >
-                                <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        // Standard 2:3 Vertical Card Component
+        // 3. Movie Card Component (Matching Reference Image 2 & 3: ⭐ Star Badge bottom-left & ❤️ Heart button bottom-right)
         function MovieCard({ movie, onSelectMovie, onToggleWatchlist, isInWatchlist, rank }) {
             const [imgError, setImgError] = useState(false);
 
             return (
                 <div 
                     onClick={() => onSelectMovie(movie.id)}
-                    class="group relative flex flex-col rounded-2xl bg-[#12141c] border border-white/10 overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-blue-600/10 hover:border-white/20 hover:scale-105 transition-all duration-300 cursor-pointer z-10 hover:z-20"
+                    class="group relative flex flex-col rounded-2xl bg-[#12141c] border border-white/5 overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-red-600/15 hover:border-white/20 hover:scale-105 transition-all duration-300 cursor-pointer z-10 hover:z-20"
                 >
                     <div class="relative aspect-[2/3] w-full overflow-hidden bg-[#181a24]">
                         
-                        {/* OTT Badge */}
+                        {/* OTT Badge Top Right */}
                         <div class="absolute top-2.5 right-2.5 z-20">
                             <span class={`px-2.5 py-1 rounded-lg text-[9px] font-extrabold uppercase tracking-wider shadow-lg border backdrop-blur-md bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-gray-800 to-gray-900'} ${movie.primary_badge?.border || 'border-white/20'} ${movie.primary_badge?.text || 'text-white'}`}>
                                 {movie.primary_ott}
                             </span>
                         </div>
 
-                        {/* Rank Badge */}
+                        {/* Rank Badge Top Left */}
                         {rank && (
                             <div class="absolute top-2.5 left-2.5 z-20">
-                                <span class={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shadow-lg border backdrop-blur-md ${
-                                    rank === 1 ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 text-black border-amber-200' :
-                                    rank === 2 ? 'bg-gradient-to-tr from-slate-400 to-slate-200 text-black border-slate-100' :
-                                    rank === 3 ? 'bg-gradient-to-tr from-amber-700 to-amber-500 text-white border-amber-400' :
-                                    'bg-black/80 text-white border-white/20'
-                                }`}>
+                                <span class="w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shadow-lg border backdrop-blur-md bg-red-600 text-white border-red-500">
                                     #{rank}
                                 </span>
                             </div>
@@ -474,53 +624,44 @@
                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out" 
                             />
                         ) : (
-                            <div class="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-b from-slate-950 via-[#181a24] to-blue-950 text-center relative">
+                            <div class="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-b from-slate-950 via-[#181a24] to-red-950 text-center relative">
                                 <div class="w-full pt-6">
-                                    <i data-lucide="film" class="w-10 h-10 text-blue-500/60 mx-auto mb-2"></i>
-                                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">{movie.media_type}</span>
+                                    <i data-lucide="film" class="w-10 h-10 text-red-500/60 mx-auto mb-2"></i>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-pink-400">{movie.media_type}</span>
                                 </div>
                                 <div class="py-2">
                                     <h4 class="font-heading font-extrabold text-sm text-white line-clamp-3 leading-snug">{movie.title}</h4>
                                     <p class="text-[11px] text-gray-400 mt-1">{movie.year}</p>
                                 </div>
-                                <div class="pb-2">
-                                    <span class="text-[10px] text-gray-400 font-mono line-clamp-1">{movie.genre}</span>
-                                </div>
                             </div>
                         )}
 
-                        {/* Gradient Hover Action Overlay */}
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 z-20">
-                            <div class="flex items-center gap-2 mb-2">
-                                <a 
-                                    href={movie.primary_link} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer" 
-                                    onClick={(e) => e.stopPropagation()} 
-                                    class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg"
-                                >
-                                    <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> Watch
-                                </a>
-                                <button 
-                                    onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }} 
-                                    class={`p-2 rounded-xl border backdrop-blur-md transition-all ${isInWatchlist ? 'bg-emerald-600/40 border-emerald-500 text-emerald-300' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}
-                                >
-                                    <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                        {/* BOTTOM OVERLAY BADGES (Exact Match to Screenshot 2 & 3) */}
+                        {/* Bottom Left: Star Rating Tag Pill (⭐ 4.8) */}
+                        <div class="absolute bottom-2.5 left-2.5 z-20">
+                            <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-black/75 backdrop-blur-md text-amber-400 border border-white/10 flex items-center gap-1 shadow-lg">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                <span>{movie.rating}</span>
+                            </span>
                         </div>
 
-                        {/* Rating Badge */}
-                        <div class="absolute bottom-2 left-2 z-20">
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-black/80 text-amber-300 border border-amber-400/30 backdrop-blur-md flex items-center gap-1">
-                                <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
-                                {movie.rating}
-                            </span>
+                        {/* Bottom Right: Interactive Heart / Bookmark Toggle Button */}
+                        <div class="absolute bottom-2.5 right-2.5 z-20">
+                            <button
+                                onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }}
+                                class={`p-2 rounded-full backdrop-blur-md border transition-all duration-300 shadow-lg ${
+                                    isInWatchlist 
+                                        ? 'bg-red-600/90 text-white border-red-500 scale-110 shadow-red-600/50' 
+                                        : 'bg-black/70 hover:bg-red-600/40 text-gray-300 hover:text-white border-white/10'
+                                }`}
+                            >
+                                <i data-lucide="heart" class={`w-4 h-4 ${isInWatchlist ? 'fill-white text-white' : ''}`}></i>
+                            </button>
                         </div>
                     </div>
 
                     <div class="p-3 flex flex-col gap-1">
-                        <h3 class="font-heading font-bold text-sm text-gray-100 line-clamp-1 group-hover:text-blue-400 transition-colors">{movie.title}</h3>
+                        <h3 class="font-heading font-bold text-sm text-gray-100 line-clamp-1 group-hover:text-red-400 transition-colors">{movie.title}</h3>
                         <div class="flex items-center justify-between text-[11px] text-gray-400">
                             <span>{movie.year}</span>
                             <span class="truncate max-w-[100px] text-gray-400 font-medium">{movie.genre_list?.[0] || 'Drama'}</span>
@@ -530,44 +671,8 @@
             );
         }
 
-        // Top 10 Trending Row (16:9 Landscape View)
-        function Top10LandscapeStrip({ topMovies, onSelectMovie, onToggleWatchlist, watchlist }) {
-            if (!topMovies || topMovies.length === 0) return null;
-
-            return (
-                <section class="my-8 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-2 h-7 bg-gradient-to-b from-blue-500 to-cyan-400 rounded-full shadow-[0_0_10px_rgba(59,130,246,0.8)]"></div>
-                            <div>
-                                <h2 class="font-heading font-extrabold text-xl md:text-2xl text-white tracking-tight flex items-center gap-2.5">
-                                    <span>Top 10 India Trending</span>
-                                    <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-500/20 text-blue-300 rounded-md border border-blue-500/30">Hotstar Ranked</span>
-                                </h2>
-                                <p class="text-xs text-gray-400">Top trending movies & web series across Indian OTT streaming services</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 16:9 Landscape Card Grid */}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                        {topMovies.slice(0, 5).map((movie) => (
-                            <LandscapeMovieCard 
-                                key={movie.id} 
-                                movie={movie} 
-                                rank={movie.rank} 
-                                onSelectMovie={onSelectMovie} 
-                                onToggleWatchlist={onToggleWatchlist} 
-                                isInWatchlist={watchlist.some(m => m.id === movie.id)} 
-                            />
-                        ))}
-                    </div>
-                </section>
-            );
-        }
-
-        // 2. JioHotstar Centered Floating Search View Component
-        function SearchView({ search, setSearch, movies, onSelectMovie, onToggleWatchlist, watchlist }) {
+        // Search View Component with Genre Chips
+        function SearchView({ search, setSearch, selectedGenre, setSelectedGenre, movies, onSelectMovie, onToggleWatchlist, watchlist }) {
             const searchInputRef = useRef(null);
 
             useEffect(() => {
@@ -577,63 +682,78 @@
             return (
                 <div class="max-w-6xl mx-auto py-6 space-y-8 animate-in fade-in duration-300">
                     
-                    {/* Prominent Centered Glassmorphic Search Box */}
-                    <div class="max-w-3xl mx-auto relative flex items-center shadow-2xl">
-                        <i data-lucide="search" class="w-6 h-6 text-blue-400 absolute left-6 pointer-events-none"></i>
-                        <input
-                            ref={searchInputRef}
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search titles, actors, directors, genres... (Press ESC to close)"
-                            class="w-full py-4 pl-16 pr-14 rounded-2xl bg-[#1a1c23]/90 border border-white/10 text-white placeholder:text-gray-400 text-base md:text-lg focus:outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/20 backdrop-blur-xl transition-all shadow-inner"
-                        />
-                        {search ? (
-                            <button onClick={() => setSearch('')} class="absolute right-5 p-1.5 text-gray-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10">
-                                <i data-lucide="x" class="w-5 h-5"></i>
+                    <div class="max-w-3xl mx-auto space-y-4">
+                        <div class="relative flex items-center shadow-2xl">
+                            <i data-lucide="search" class="w-6 h-6 text-red-500 absolute left-6 pointer-events-none"></i>
+                            <input
+                                ref={searchInputRef}
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search movies, web series, directors, actors..."
+                                class="w-full py-4 pl-16 pr-14 rounded-2xl bg-[#181a24]/90 border border-white/10 text-white placeholder:text-gray-400 text-base md:text-lg focus:outline-none focus:border-red-500/60 focus:ring-2 focus:ring-red-500/20 backdrop-blur-xl transition-all shadow-inner"
+                            />
+                            {search && (
+                                <button onClick={() => setSearch('')} class="absolute right-5 p-1.5 text-gray-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10">
+                                    <i data-lucide="x" class="w-5 h-5"></i>
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Genre Filter Chips directly below Search Bar */}
+                        <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar py-2">
+                            <button
+                                onClick={() => setSelectedGenre('all')}
+                                class={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                                    selectedGenre === 'all' 
+                                        ? 'bg-red-600 text-white shadow-md' 
+                                        : 'bg-[#12141c] text-gray-400 hover:text-white border border-white/10'
+                                }`}
+                            >
+                                ALL
                             </button>
-                        ) : (
-                            <kbd class="absolute right-5 hidden sm:inline-flex items-center px-2.5 py-1 text-xs text-gray-400 bg-white/5 border border-white/10 rounded-lg">
-                                /
-                            </kbd>
-                        )}
+                            {GENRE_CHIPS_LIST.map((g) => (
+                                <button
+                                    key={g}
+                                    onClick={() => setSelectedGenre(g)}
+                                    class={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                                        selectedGenre.toLowerCase() === g.toLowerCase() 
+                                            ? 'bg-red-600 text-white shadow-md' 
+                                            : 'bg-[#12141c] text-gray-400 hover:text-white border border-white/10'
+                                    }`}
+                                >
+                                    {g}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
-                    {/* Search Results / Trending 16:9 Landscape Card Grid */}
                     <div class="space-y-4">
                         <div class="flex items-center justify-between border-b border-white/5 pb-3">
                             <h3 class="font-heading font-extrabold text-xl text-white flex items-center gap-2.5">
-                                <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
-                                <span>{search ? `Search Results for "${search}"` : 'Trending & Recommended Views'}</span>
+                                <i data-lucide="flame" class="w-5 h-5 text-red-500"></i>
+                                <span>{search ? `Search Results for "${search}"` : 'Recommended Titles'}</span>
                             </h3>
                             <span class="text-xs font-mono text-gray-400">{movies.length} Results</span>
                         </div>
 
-                        {movies.length === 0 ? (
-                            <div class="p-16 text-center space-y-4 bg-[#12141c] rounded-3xl border border-white/10">
-                                <i data-lucide="search" class="w-12 h-12 text-gray-500 mx-auto"></i>
-                                <h4 class="font-heading font-bold text-lg text-white">No Matching Titles Found</h4>
-                                <p class="text-xs text-gray-400">Try searching for keywords like "Action", "SRK", "Nolan", "Netflix", or title names.</p>
-                            </div>
-                        ) : (
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                {movies.map((movie) => (
-                                    <LandscapeMovieCard
-                                        key={movie.id}
-                                        movie={movie}
-                                        onSelectMovie={onSelectMovie}
-                                        onToggleWatchlist={onToggleWatchlist}
-                                        isInWatchlist={watchlist.some(m => m.id === movie.id)}
-                                    />
-                                ))}
-                            </div>
-                        )}
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                            {movies.map((movie) => (
+                                <MovieCard
+                                    key={movie.id}
+                                    movie={movie}
+                                    onSelectMovie={onSelectMovie}
+                                    onToggleWatchlist={onToggleWatchlist}
+                                    isInWatchlist={watchlist.some(m => m.id === movie.id)}
+                                />
+                            ))}
+                        </div>
                     </div>
                 </div>
             );
         }
 
-        // Categories / Genre Collections Component
+        // Categories View Component
         function CategoriesView({ onSelectMovie, onToggleWatchlist, watchlist }) {
             const [genreCollections, setGenreCollections] = useState({});
             const [loading, setLoading] = useState(true);
@@ -650,7 +770,7 @@
             if (loading) {
                 return (
                     <div class="p-20 text-center space-y-4">
-                        <div class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                        <div class="w-10 h-10 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
                         <p class="text-sm text-gray-400">Loading genre collections...</p>
                     </div>
                 );
@@ -660,16 +780,16 @@
                 <div class="space-y-10 py-4 animate-in fade-in duration-300">
                     <div class="border-b border-white/5 pb-4">
                         <h2 class="font-heading font-extrabold text-2xl md:text-3xl text-white tracking-tight flex items-center gap-3">
-                            <i data-lucide="layout-grid" class="w-7 h-7 text-blue-500"></i>
+                            <i data-lucide="layout-grid" class="w-7 h-7 text-red-500"></i>
                             <span>Explore by Category & Genre</span>
                         </h2>
-                        <p class="text-xs text-gray-400 mt-1">Curated Indian and global movies & series sorted by high IMDb rating</p>
+                        <p class="text-xs text-gray-400 mt-1">Curated movies & series sorted by high IMDb rating</p>
                     </div>
 
                     {Object.entries(genreCollections).map(([genreName, items]) => (
                         <section key={genreName} class="space-y-4">
                             <h3 class="font-heading font-extrabold text-lg md:text-xl text-white flex items-center gap-2">
-                                <span class="w-1.5 h-5 bg-blue-500 rounded-full"></span>
+                                <span class="w-1.5 h-5 bg-red-600 rounded-full"></span>
                                 <span>{genreName} Top Titles</span>
                             </h3>
 
@@ -690,41 +810,24 @@
             );
         }
 
-        // Movie Details Modal with STREAM ON links & Top 6 AI Recommendations Grid
+        // Movie Details Modal
         function MovieDetailsModal({ movieId, onClose, onSelectMovie, onToggleWatchlist, isInWatchlist, watchlist }) {
             const [movie, setMovie] = useState(null);
             const [recommendations, setRecommendations] = useState([]);
             const [loading, setLoading] = useState(true);
-            const [imgError, setImgError] = useState(false);
 
             useEffect(() => {
                 if (movieId === null) return;
                 setLoading(true);
-                setImgError(false);
 
-                // Fetch movie detail
                 fetch(`/api/movie/${movieId}`)
                     .then(res => res.json())
-                    .then(data => {
-                        setMovie(data);
-                        setLoading(false);
-                    });
+                    .then(data => { setMovie(data); setLoading(false); });
 
-                // Fetch AI recommendations
                 fetch(`/api/recommend/${movieId}`)
                     .then(res => res.json())
-                    .then(recData => {
-                        setRecommendations(recData.recommendations || []);
-                    });
+                    .then(recData => { setRecommendations(recData.recommendations || []); });
             }, [movieId]);
-
-            useEffect(() => {
-                const handleKeyDown = (e) => {
-                    if (e.key === 'Escape') onClose();
-                };
-                window.addEventListener('keydown', handleKeyDown);
-                return () => window.removeEventListener('keydown', handleKeyDown);
-            }, [onClose]);
 
             useEffect(() => {
                 setTimeout(() => lucide.createIcons(), 100);
@@ -736,47 +839,29 @@
                 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/85 backdrop-blur-2xl overflow-y-auto animate-in fade-in duration-200">
                     <div class="relative w-full max-w-5xl bg-[#12141c] border border-white/10 rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col my-auto">
                         
-                        {/* Close Button */}
                         <button 
                             onClick={onClose}
-                            class="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/70 hover:bg-black text-gray-300 hover:text-white border border-white/10 transition-all shadow-lg"
+                            class="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/70 text-gray-300 hover:text-white border border-white/10 shadow-lg"
                         >
                             <i data-lucide="x" class="w-5 h-5"></i>
                         </button>
 
                         {loading || !movie ? (
                             <div class="p-20 text-center space-y-4">
-                                <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                                <p class="text-sm font-medium text-gray-400">Loading metadata & TF-IDF AI recommendations...</p>
+                                <div class="w-12 h-12 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                <p class="text-sm text-gray-400">Loading metadata & TF-IDF AI recommendations...</p>
                             </div>
                         ) : (
                             <div class="overflow-y-auto hide-scrollbar flex-1">
-                                
-                                {/* Hero Backdrop Header */}
-                                <div class="relative w-full h-72 md:h-96 bg-[#0b0c0f]">
-                                    {!imgError && movie.poster ? (
-                                        <img src={movie.poster} alt={movie.title} onError={() => setImgError(true)} class="w-full h-full object-cover object-top opacity-45 filter brightness-90" />
-                                    ) : (
-                                        <div class="w-full h-full bg-gradient-to-tr from-slate-950 via-indigo-950 to-blue-950 opacity-80"></div>
-                                    )}
+                                <div class="relative w-full h-72 md:h-96 bg-[#090A0F]">
+                                    <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover object-top opacity-45 filter brightness-90" />
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#12141c] via-[#12141c]/60 to-transparent"></div>
                                     
-                                    {/* Quick Info Overlay */}
                                     <div class="absolute bottom-6 left-6 right-6 flex flex-col md:flex-row md:items-end gap-6 z-10">
-                                        
-                                        {/* Poster Card */}
                                         <div class="w-32 h-48 md:w-40 md:h-60 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl flex-shrink-0 bg-[#181a24] hidden sm:block">
-                                            {!imgError && movie.poster ? (
-                                                <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover" />
-                                            ) : (
-                                                <div class="w-full h-full p-2 flex flex-col items-center justify-center text-center bg-gradient-to-b from-gray-900 to-blue-950">
-                                                    <i data-lucide="film" class="w-8 h-8 text-blue-400 mb-2"></i>
-                                                    <span class="text-xs font-bold text-white leading-tight">{movie.title}</span>
-                                                </div>
-                                            )}
+                                            <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover" />
                                         </div>
 
-                                        {/* Title & Metadata */}
                                         <div class="flex-1 space-y-3">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
@@ -785,126 +870,62 @@
                                                 </span>
                                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 border border-white/10">{movie.media_type}</span>
                                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 border border-white/10">{movie.year}</span>
-                                                {movie.runtime && (
-                                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 border border-white/10">{movie.runtime}</span>
-                                                )}
                                             </div>
 
                                             <h1 class="text-2xl md:text-4xl font-black font-heading text-white tracking-tight leading-tight">{movie.title}</h1>
-                                            <p class="text-xs md:text-sm text-cyan-400 font-semibold">{movie.genre}</p>
+                                            <p class="text-xs md:text-sm text-red-400 font-semibold">{movie.genre}</p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Body Content */}
                                 <div class="p-6 md:p-8 space-y-8">
-                                    
-                                    {/* STREAM ON Section - Branded Buttons for ALL platforms listed */}
                                     <div class="p-6 rounded-2xl bg-[#181a24] border border-white/10 space-y-4 shadow-xl">
-                                        <div class="flex items-center gap-2">
-                                            <i data-lucide="tv" class="w-5 h-5 text-blue-400"></i>
-                                            <h3 class="font-heading font-extrabold text-lg text-white uppercase tracking-wider">Stream On Official Platforms</h3>
-                                        </div>
-
+                                        <h3 class="font-heading font-extrabold text-lg text-white uppercase tracking-wider">Stream On Official Platforms</h3>
                                         <div class="flex flex-wrap items-center gap-3">
-                                            {movie.ott_links && movie.ott_links.length > 0 ? (
-                                                movie.ott_links.map((linkObj, idx) => (
-                                                    <a
-                                                        key={idx}
-                                                        href={linkObj.url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        class={`px-5 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2 shadow-lg border transition-all duration-300 hover:scale-105 bg-gradient-to-r ${linkObj.badge?.bg_gradient || 'from-blue-600 to-cyan-600'} ${linkObj.badge?.border || 'border-white/20'} ${linkObj.badge?.text || 'text-white'}`}
-                                                    >
-                                                        <i data-lucide="external-link" class="w-4 h-4"></i>
-                                                        <span>Watch on {linkObj.platform}</span>
-                                                    </a>
-                                                ))
-                                            ) : (
+                                            {movie.ott_links && movie.ott_links.map((linkObj, idx) => (
                                                 <a
-                                                    href={movie.primary_link}
+                                                    key={idx}
+                                                    href={linkObj.url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    class="px-5 py-2.5 rounded-xl font-extrabold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 text-white flex items-center gap-2 shadow-lg hover:scale-105 transition-transform"
+                                                    class={`px-5 py-2.5 rounded-xl font-extrabold text-sm flex items-center gap-2 shadow-lg border hover:scale-105 transition-all bg-gradient-to-r ${linkObj.badge?.bg_gradient || 'from-red-600 to-pink-600'} text-white`}
                                                 >
                                                     <i data-lucide="external-link" class="w-4 h-4"></i>
-                                                    <span>Watch on Official Platform</span>
+                                                    <span>Watch on {linkObj.platform}</span>
                                                 </a>
-                                            )}
-
+                                            ))}
                                             <button
                                                 onClick={() => onToggleWatchlist(movie)}
                                                 class={`px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border transition-all ${
                                                     isInWatchlist(movie.id)
-                                                        ? 'bg-emerald-600/30 border-emerald-500 text-emerald-300'
+                                                        ? 'bg-red-600/30 border-red-500 text-white'
                                                         : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
                                                 }`}
                                             >
-                                                <i data-lucide={isInWatchlist(movie.id) ? "check" : "plus"} class="w-4 h-4"></i>
+                                                <i data-lucide="heart" class={`w-4 h-4 ${isInWatchlist(movie.id) ? 'fill-red-500 text-red-500' : ''}`}></i>
                                                 <span>{isInWatchlist(movie.id) ? 'In Watchlist' : 'Add to Watchlist'}</span>
                                             </button>
                                         </div>
                                     </div>
 
-                                    {/* Synopsis & Meta Information */}
                                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                         <div class="md:col-span-2 space-y-3">
                                             <h3 class="font-heading font-extrabold text-lg text-white">Storyline Overview</h3>
                                             <p class="text-sm text-gray-300 leading-relaxed font-light">{movie.overview}</p>
                                         </div>
-
                                         <div class="space-y-4 p-5 rounded-2xl bg-[#181a24] border border-white/10 text-xs">
-                                            {movie.director && (
-                                                <div>
-                                                    <span class="text-gray-400 block uppercase tracking-wider font-semibold">Director</span>
-                                                    <span class="text-white font-medium text-sm">{movie.director}</span>
-                                                </div>
-                                            )}
-                                            {movie.cast && movie.cast.length > 0 && (
-                                                <div>
-                                                    <span class="text-gray-400 block uppercase tracking-wider font-semibold">Top Cast</span>
-                                                    <span class="text-gray-200 font-medium text-sm">{movie.cast.join(', ')}</span>
-                                                </div>
-                                            )}
-                                            {movie.votes > 0 && (
-                                                <div>
-                                                    <span class="text-gray-400 block uppercase tracking-wider font-semibold">IMDb Popularity</span>
-                                                    <span class="text-amber-400 font-bold">{movie.votes.toLocaleString()} Votes</span>
-                                                </div>
-                                            )}
+                                            {movie.director && <div><span class="text-gray-400 block uppercase font-semibold">Director</span><span class="text-white text-sm">{movie.director}</span></div>}
+                                            {movie.cast && <div><span class="text-gray-400 block uppercase font-semibold">Top Cast</span><span class="text-gray-200 text-sm">{movie.cast.join(', ')}</span></div>}
                                         </div>
                                     </div>
 
-                                    {/* "More Like This" - Top 6 TF-IDF AI Recommendations Grid */}
                                     <div class="space-y-4 pt-4 border-t border-white/10">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex items-center gap-2">
-                                                <i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i>
-                                                <h3 class="font-heading font-extrabold text-xl text-white">More Like This (Top 6 AI Recommendations)</h3>
-                                            </div>
-                                            <span class="text-xs text-gray-400 font-mono">TF-IDF Vectorizer Powered</span>
-                                        </div>
-
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                                        <h3 class="font-heading font-extrabold text-xl text-white">More Like This (Top 6 AI Recommendations)</h3>
+                                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                                             {recommendations.map((rec) => (
-                                                <div
-                                                    key={rec.id}
-                                                    onClick={() => onSelectMovie(rec.id)}
-                                                    class="group relative rounded-xl bg-[#181a24] border border-white/10 overflow-hidden cursor-pointer hover:border-white/30 hover:scale-105 transition-all duration-300"
-                                                >
-                                                    <div class="aspect-[2/3] w-full relative bg-[#0b0c0f]">
-                                                        {rec.poster ? (
-                                                            <img src={rec.poster} alt={rec.title} class="w-full h-full object-cover" />
-                                                        ) : (
-                                                            <div class="w-full h-full p-2 flex flex-col items-center justify-center text-center bg-gradient-to-b from-gray-900 to-blue-950">
-                                                                <span class="text-[10px] font-bold text-white">{rec.title}</span>
-                                                            </div>
-                                                        )}
-                                                        <div class="absolute top-1.5 right-1.5">
-                                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-500 text-black shadow">
-                                                                {rec.match_score || '90% Match'}
-                                                            </span>
-                                                        </div>
+                                                <div key={rec.id} onClick={() => onSelectMovie(rec.id)} class="group relative rounded-xl bg-[#181a24] border border-white/10 overflow-hidden cursor-pointer hover:scale-105 transition-all">
+                                                    <div class="aspect-[2/3] w-full relative bg-[#090A0F]">
+                                                        <img src={rec.poster} alt={rec.title} class="w-full h-full object-cover" />
                                                     </div>
                                                     <div class="p-2">
                                                         <h4 class="font-heading font-bold text-xs text-white truncate">{rec.title}</h4>
@@ -926,10 +947,14 @@
         // Main App Component
         function App() {
             const [search, setSearch] = useState('');
+            const [selectedGenre, setSelectedGenre] = useState('all');
             const [activeTab, setActiveTab] = useState('explore');
             const [selectedOtt, setSelectedOtt] = useState('all');
             const [mediaType, setMediaType] = useState('all');
             const [watchlist, setWatchlist] = useState([]);
+            const [user, setUser] = useState(null);
+            const [showWelcome, setShowWelcome] = useState(false);
+            const [showAuthModal, setShowAuthModal] = useState(false);
             const [selectedMovieId, setSelectedMovieId] = useState(null);
             const [heroMovie, setHeroMovie] = useState(null);
             const [top10, setTop10] = useState([]);
@@ -938,38 +963,42 @@
             const [totalPages, setTotalPages] = useState(1);
             const [totalResults, setTotalResults] = useState(0);
 
-            // Load Watchlist from LocalStorage
+            // Load User & Welcome status from LocalStorage
             useEffect(() => {
                 try {
-                    const saved = localStorage.getItem('streampulse_watchlist');
-                    if (saved) {
-                        setWatchlist(JSON.parse(saved));
+                    const hasVisited = localStorage.getItem('streampulse_visited');
+                    if (!hasVisited) {
+                        setShowWelcome(true);
                     }
-                } catch (e) {
-                    console.error("LocalStorage error:", e);
-                }
+                    const savedUser = localStorage.getItem('streampulse_user');
+                    if (savedUser) {
+                        setUser(JSON.parse(savedUser));
+                    }
+                } catch (e) { console.error(e); }
             }, []);
 
-            // Save Watchlist to LocalStorage
+            // Fetch User Watchlist from Backend DB or LocalStorage
             useEffect(() => {
-                try {
-                    localStorage.setItem('streampulse_watchlist', JSON.stringify(watchlist));
-                } catch (e) {
-                    console.error("LocalStorage error:", e);
+                if (user && user.id) {
+                    fetch(`/api/watchlist?user_id=${user.id}`)
+                        .then(res => res.json())
+                        .then(data => { setWatchlist(data.watchlist || []); });
+                } else {
+                    try {
+                        const saved = localStorage.getItem('streampulse_watchlist');
+                        if (saved) setWatchlist(JSON.parse(saved));
+                    } catch (e) {}
                 }
-            }, [watchlist]);
+            }, [user]);
 
-            // Keyboard shortcut `/` to open search view
+            // Save Watchlist local backup
             useEffect(() => {
-                const handleKeyDown = (e) => {
-                    if (e.key === '/' && activeTab !== 'search') {
-                        e.preventDefault();
-                        setActiveTab('search');
-                    }
-                };
-                window.addEventListener('keydown', handleKeyDown);
-                return () => window.removeEventListener('keydown', handleKeyDown);
-            }, [activeTab]);
+                if (!user) {
+                    try {
+                        localStorage.setItem('streampulse_watchlist', JSON.stringify(watchlist));
+                    } catch (e) {}
+                }
+            }, [watchlist, user]);
 
             // Fetch Top 10
             useEffect(() => {
@@ -988,6 +1017,7 @@
                 const params = new URLSearchParams({
                     ott: selectedOtt,
                     media_type: mediaType,
+                    genre: selectedGenre,
                     search: search,
                     page: page,
                     limit: 20
@@ -999,73 +1029,111 @@
                         setTotalPages(data.pages || 1);
                         setTotalResults(data.total || 0);
                     });
-            }, [selectedOtt, mediaType, search, page]);
+            }, [selectedOtt, mediaType, selectedGenre, search, page]);
 
             useEffect(() => {
                 setTimeout(() => lucide.createIcons(), 100);
-            }, [activeTab, movies, top10]);
+            }, [activeTab, movies, user]);
+
+            const handleAuthSuccess = (userData) => {
+                setUser(userData);
+                try {
+                    localStorage.setItem('streampulse_user', JSON.stringify(userData));
+                } catch (e) {}
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                try {
+                    localStorage.removeItem('streampulse_user');
+                } catch (e) {}
+            };
 
             const handleToggleWatchlist = (movie) => {
-                setWatchlist(prev => {
-                    const exists = prev.some(m => m.id === movie.id);
-                    if (exists) {
-                        return prev.filter(m => m.id !== movie.id);
-                    } else {
+                if (user && user.id) {
+                    fetch('/api/watchlist/toggle', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user_id: user.id, movie_id: movie.id })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        setWatchlist(data.watchlist || []);
+                    });
+                } else {
+                    setWatchlist(prev => {
+                        const exists = prev.some(m => m.id === movie.id);
+                        if (exists) return prev.filter(m => m.id !== movie.id);
                         return [...prev, movie];
-                    }
-                });
+                    });
+                }
             };
 
             const isInWatchlist = (id) => watchlist.some(m => m.id === id);
 
             return (
-                <div class="min-h-screen bg-[#0b0c0f] flex text-gray-100">
+                <div class="min-h-screen bg-[#090A0F] flex text-gray-100">
                     
-                    {/* 1. Left Collapsible Floating Sidebar Navigation */}
+                    {/* Welcome Landing Overlay */}
+                    {showWelcome && (
+                        <WelcomeModal 
+                            onGetStarted={() => {
+                                localStorage.setItem('streampulse_visited', 'true');
+                                setShowWelcome(false);
+                                if (!user) setShowAuthModal(true);
+                            }}
+                        />
+                    )}
+
+                    {/* Email Authentication Modal */}
+                    <AuthModal 
+                        isOpen={showAuthModal}
+                        onClose={() => setShowAuthModal(false)}
+                        onAuthSuccess={handleAuthSuccess}
+                    />
+
+                    {/* Left Navigation Sidebar */}
                     <SidebarNav 
                         activeTab={activeTab} 
                         setActiveTab={setActiveTab} 
                         mediaType={mediaType} 
                         setMediaType={setMediaType} 
                         watchlistCount={watchlist.length}
-                        onOpenSearch={() => setActiveTab('search')}
+                        user={user}
+                        onOpenAuth={() => setShowAuthModal(true)}
+                        onLogout={handleLogout}
                     />
 
-                    {/* Main Content Area (Offsetted with left padding pl-16 md:pl-20 for sidebar) */}
                     <div class="flex-1 pl-16 md:pl-20 flex flex-col min-w-0">
                         
-                        {/* Top Header Filter Pills */}
                         <TopHeaderFilterBar 
                             selectedOtt={selectedOtt}
                             setSelectedOtt={setSelectedOtt}
-                            activeTab={activeTab}
-                            mediaType={mediaType}
-                            totalResults={totalResults}
+                            user={user}
+                            onOpenAuth={() => setShowAuthModal(true)}
                         />
 
                         <main class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex-1 w-full space-y-8">
                             
-                            {/* SEARCH VIEW */}
                             {activeTab === 'search' ? (
                                 <SearchView 
                                     search={search}
                                     setSearch={setSearch}
+                                    selectedGenre={selectedGenre}
+                                    setSelectedGenre={setSelectedGenre}
                                     movies={movies}
                                     onSelectMovie={(id) => setSelectedMovieId(id)}
                                     onToggleWatchlist={handleToggleWatchlist}
                                     watchlist={watchlist}
                                 />
                             ) : activeTab === 'categories' ? (
-                                /* CATEGORIES / GENRES VIEW */
                                 <CategoriesView 
                                     onSelectMovie={(id) => setSelectedMovieId(id)}
                                     onToggleWatchlist={handleToggleWatchlist}
                                     watchlist={watchlist}
                                 />
                             ) : activeTab === 'explore' ? (
-                                /* MAIN EXPLORE VIEW */
                                 <>
-                                    {/* Hero Banner */}
                                     {heroMovie && (
                                         <HeroBanner 
                                             movie={heroMovie} 
@@ -1075,17 +1143,6 @@
                                         />
                                     )}
 
-                                    {/* Top 10 Trending Row (16:9 Landscape Backdrop View) */}
-                                    {selectedOtt === 'all' && mediaType === 'all' && (
-                                        <Top10LandscapeStrip 
-                                            topMovies={top10}
-                                            onSelectMovie={(id) => setSelectedMovieId(id)}
-                                            onToggleWatchlist={handleToggleWatchlist}
-                                            watchlist={watchlist}
-                                        />
-                                    )}
-
-                                    {/* Standard Catalog Section */}
                                     <section class="space-y-4">
                                         <div class="flex items-center justify-between">
                                             <h2 class="font-heading font-extrabold text-xl md:text-2xl text-white tracking-tight flex items-center gap-2">
@@ -1108,7 +1165,6 @@
                                             ))}
                                         </div>
 
-                                        {/* Pagination */}
                                         {totalPages > 1 && (
                                             <div class="flex items-center justify-center gap-2 pt-6">
                                                 <button 
@@ -1133,34 +1189,27 @@
                                     </section>
                                 </>
                             ) : (
-                                /* WATCHLIST VIEW ("My Space") */
                                 <section class="space-y-6 my-4 animate-in fade-in duration-300">
                                     <div class="flex items-center justify-between border-b border-white/10 pb-4">
                                         <div>
                                             <h2 class="font-heading font-extrabold text-2xl md:text-3xl text-white tracking-tight flex items-center gap-3">
-                                                <i data-lucide="bookmark" class="w-7 h-7 text-blue-500"></i>
+                                                <i data-lucide="heart" class="w-7 h-7 text-red-500 fill-red-500"></i>
                                                 <span>My Space / Watchlist</span>
                                             </h2>
-                                            <p class="text-xs text-gray-400 mt-1">Saved titles stored locally on your browser</p>
+                                            <p class="text-xs text-gray-400 mt-1">
+                                                {user ? `Saved titles synced for ${user.email}` : 'Saved titles stored locally on your browser'}
+                                            </p>
                                         </div>
-                                        {watchlist.length > 0 && (
-                                            <button 
-                                                onClick={() => setWatchlist([])}
-                                                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600/30"
-                                            >
-                                                Clear All Watchlist
-                                            </button>
-                                        )}
                                     </div>
 
                                     {watchlist.length === 0 ? (
                                         <div class="p-16 text-center space-y-4 bg-[#12141c] rounded-3xl border border-white/10 my-8">
-                                            <i data-lucide="bookmark-x" class="w-16 h-16 text-gray-600 mx-auto"></i>
+                                            <i data-lucide="heart-off" class="w-16 h-16 text-gray-600 mx-auto"></i>
                                             <h3 class="font-heading font-bold text-xl text-white">Your Watchlist is Empty</h3>
-                                            <p class="text-sm text-gray-400 max-w-md mx-auto">Browse movies and web series and click [+ Watchlist] to save titles for quick access later.</p>
+                                            <p class="text-sm text-gray-400 max-w-md mx-auto">Browse movies and web series and click the heart icon (❤️) on any movie card to save it to your space.</p>
                                             <button 
                                                 onClick={() => setActiveTab('explore')}
-                                                class="px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg hover:scale-105 transition-transform"
+                                                class="px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg hover:scale-105 transition-transform"
                                             >
                                                 Explore Catalog Now
                                             </button>
@@ -1182,7 +1231,6 @@
                             )}
                         </main>
 
-                        {/* Movie Details Modal */}
                         <MovieDetailsModal 
                             movieId={selectedMovieId}
                             onClose={() => setSelectedMovieId(null)}

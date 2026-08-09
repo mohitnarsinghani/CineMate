@@ -1,11 +1,13 @@
 import os
 import json
+import sqlite3
 import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from ott_utils import parse_ott_platforms, get_ott_direct_link, get_platform_badge_info
 
@@ -14,10 +16,49 @@ CORS(app)
 
 # Global variables for dataset and recommendation model
 DATASET_PATH = 'combined_movies_tv_india_ott_5k.csv'
+DB_PATH = 'users.db'
+
 df_movies = None
 cosine_sim_matrix = None
 all_unique_genres = []
 all_unique_otts = []
+
+def init_db():
+    """Initializes SQLite Database for User Accounts & Watchlists."""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    
+    # Create Users table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    # Create User Watchlist table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS user_watchlist (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            movie_id INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            UNIQUE(user_id, movie_id)
+        )
+    ''')
+    
+    conn.commit()
+    conn.close()
+    print("SQLite Auth & Watchlist Database Initialized Successfully!")
+
+def get_db_connection():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 def load_data_and_train_model():
     global df_movies, cosine_sim_matrix, all_unique_genres, all_unique_otts
@@ -87,6 +128,7 @@ def load_data_and_train_model():
 
     df_movies = df
     print("Dataset & Recommendation Engine Initialized Successfully!")
+    init_db()
 
 # Helper to format movie item dictionary
 def format_movie_item(row, similarity_score=None):
@@ -148,6 +190,136 @@ def format_movie_item(row, similarity_score=None):
 def home():
     return render_template('index.html')
 
+# Authentication API Routes
+@app.route('/api/auth/register', methods=['POST'])
+def register_user():
+    data = request.get_json() or {}
+    name = data.get('name', '').strip()
+    email = data.get('email', '').strip().lower()
+    password = data.get('password', '').strip()
+
+    if not name or not email or not password:
+        return jsonify({"error": "Name, email, and password are required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    # Check if email exists
+    cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
+    if cursor.fetchone():
+        conn.close()
+        return jsonify({"error": "Account with this email already exists"}), 400
+
+    # Hash password and insert
+    pwd_hash = generate_password_hash(password)
+    cursor.execute("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)", (name, email, pwd_hash))
+    conn.commit()
+
+    user_id = cursor.lastrowid
+    conn.close()
+
+    user_data = {"id": user_id, "name": name, "email": email}
+    return jsonify({"message": "Registration successful", "user": user_data})
+
+@app.route('/api/auth/login', methods=['POST'])
+def login_user():
+    data = request.get_json() or {}
+    email = data.get('email', '').strip().lower()
+    password = data.get('password', '').strip()
+
+    if not email or not password:
+        return jsonify({"error": "Email and password are required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
+    user_row = cursor.fetchone()
+    conn.close()
+
+    if not user_row or not check_password_hash(user_row['password_hash'], password):
+        return jsonify({"error": "Invalid email or password"}), 401
+
+    user_data = {
+        "id": user_row['id'],
+        "name": user_row['name'],
+        "email": user_row['email']
+    }
+    return jsonify({"message": "Login successful", "user": user_data})
+
+@app.route('/api/auth/me', methods=['GET'])
+def get_current_user():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({"error": "User ID required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name, email FROM users WHERE id = ?", (user_id,))
+    row = cursor.fetchone()
+    conn.close()
+
+    if not row:
+        return jsonify({"error": "User not found"}), 404
+
+    return jsonify({"user": {"id": row['id'], "name": row['name'], "email": row['email']}})
+
+# User Watchlist API Routes
+@app.route('/api/watchlist', methods=['GET'])
+def get_user_watchlist():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({"watchlist": []})
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT movie_id FROM user_watchlist WHERE user_id = ? ORDER BY created_at DESC", (user_id,))
+    rows = cursor.fetchall()
+    conn.close()
+
+    movie_ids = [r['movie_id'] for r in rows]
+    watchlist_items = []
+    for m_id in movie_ids:
+        if 0 <= m_id < len(df_movies):
+            watchlist_items.append(format_movie_item(df_movies.iloc[m_id]))
+
+    return jsonify({"user_id": int(user_id), "watchlist": watchlist_items})
+
+@app.route('/api/watchlist/toggle', methods=['POST'])
+def toggle_user_watchlist():
+    data = request.get_json() or {}
+    user_id = data.get('user_id')
+    movie_id = data.get('movie_id')
+
+    if user_id is None or movie_id is None:
+        return jsonify({"error": "user_id and movie_id required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    # Check if already in watchlist
+    cursor.execute("SELECT id FROM user_watchlist WHERE user_id = ? AND movie_id = ?", (user_id, movie_id))
+    row = cursor.fetchone()
+
+    if row:
+        cursor.execute("DELETE FROM user_watchlist WHERE user_id = ? AND movie_id = ?", (user_id, movie_id))
+        is_added = False
+    else:
+        cursor.execute("INSERT INTO user_watchlist (user_id, movie_id) VALUES (?, ?)", (user_id, movie_id))
+        is_added = True
+
+    conn.commit()
+
+    # Fetch updated list
+    cursor.execute("SELECT movie_id FROM user_watchlist WHERE user_id = ? ORDER BY created_at DESC", (user_id,))
+    updated_rows = cursor.fetchall()
+    conn.close()
+
+    movie_ids = [r['movie_id'] for r in updated_rows]
+    watchlist_items = [format_movie_item(df_movies.iloc[m_id]) for m_id in movie_ids if 0 <= m_id < len(df_movies)]
+
+    return jsonify({"added": is_added, "watchlist": watchlist_items})
+
 @app.route('/api/stats', methods=['GET'])
 def get_stats():
     movies_count = int((df_movies['Media_Type'] == 'Movie').sum())
@@ -167,7 +339,7 @@ def get_movies():
     media_filter = request.args.get('media_type', '').strip()
     genre_filter = request.args.get('genre', '').strip()
     search_query = request.args.get('search', '').strip().lower()
-    sort_by = request.args.get('sort', 'rating') # rating, votes, year, title
+    sort_by = request.args.get('sort', 'rating')
     page = int(request.args.get('page', 1))
     limit = int(request.args.get('limit', 24))
 
@@ -242,11 +414,8 @@ def get_recommendations(movie_id):
     if movie_id < 0 or movie_id >= len(df_movies):
         return jsonify({"error": "Movie ID invalid"}), 404
 
-    # Calculate similarity scores for target index
     sim_scores = list(enumerate(cosine_sim_matrix[movie_id]))
-    # Sort by highest score
     sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
-    # Exclude self and pick top 6
     sim_scores = [s for s in sim_scores if s[0] != movie_id][:6]
 
     recommendations = []
@@ -262,7 +431,6 @@ def get_recommendations(movie_id):
 
 @app.route('/api/top10', methods=['GET'])
 def get_top_10():
-    # Sort top titles by highest IMDb rating and vote popularity
     top_df = df_movies.sort_values(by=['IMDB_Rating', 'No_of_Votes'], ascending=[False, False]).head(10)
     top_10_list = []
     for rank, (_, row) in enumerate(top_df.iterrows(), 1):
