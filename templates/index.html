@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamPulse | Multi-OTT Movie & Web Series Recommendation Platform</title>
-    <meta name="description" content="Discover movies and web series across Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV, Apple TV with AI recommendations.">
+    <title>CineMate — AI Multi-OTT Movie Engine</title>
+    <meta name="description" content="Discover movies and web series across Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV, Apple TV with AI recommendations on CineMate.">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,8 +19,8 @@
             theme: {
                 extend: {
                     colors: {
-                        pulsePurple: '#6320ee',
-                        pulsePink: '#e0115f',
+                        pulsePurple: '#7A00FF',
+                        pulsePink: '#FF0055',
                         pulseBlue: '#0063e5',
                         darkBg: '#090a0f',
                         darkCard: '#141622',
@@ -62,7 +62,7 @@
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #090a0f; }
         ::-webkit-scrollbar-thumb { background: #1c1e2b; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #0063e5; }
+        ::-webkit-scrollbar-thumb:hover { background: #E0115F; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -96,7 +96,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#090a0f] text-gray-100 antialiased selection:bg-[#0063e5] selection:text-white pb-20 md:pb-8">
+<body class="min-h-screen bg-[#090a0f] text-gray-100 antialiased selection:bg-[#E0115F] selection:text-white pb-20 md:pb-8">
     <div id="root"></div>
 
     <script type="text/babel">
@@ -108,7 +108,7 @@
             {
                 id: 901,
                 title: "Oppenheimer",
-                tagline: "Global Blockbuster • #1 in India Today",
+                tagline: "CineMate Blockbuster • #1 in India Today",
                 meta: "2023 • U/A 16+ • 3h 00m • English, Hindi",
                 genre_chips: ["Biography", "Drama", "History"],
                 overview: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.",
@@ -121,7 +121,7 @@
             {
                 id: 902,
                 title: "Avatar: The Way of Water",
-                tagline: "Hotstar Special • Blockbuster",
+                tagline: "CineMate Choice • Visual Masterpiece",
                 meta: "2022 • U/A 13+ • 3h 12m • Multi-Audio",
                 genre_chips: ["Action", "Adventure", "Fantasy"],
                 overview: "Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns, Jake must work with Neytiri to protect their home.",
@@ -134,7 +134,7 @@
             {
                 id: 903,
                 title: "Stranger Things 4",
-                tagline: "Trending Series • Top Rated",
+                tagline: "Trending Web Series • Top Rated",
                 meta: "2022 • U/A 16+ • 45m • English, Hindi",
                 genre_chips: ["Sci-Fi", "Horror", "Fantasy"],
                 overview: "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.",
@@ -163,6 +163,43 @@
         const GENRE_LIST = [
             'ALL', 'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller'
         ];
+
+        // Official CineMate Embedded SVG Logo Component
+        function CineMateLogo({ className = "w-9 h-9 inline-block", ...props }) {
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" class={className} {...props}>
+                    <defs>
+                        <radialGradient id="bgGlow" cx="50%" cy="50%" r="65%">
+                            <stop offset="0%" stop-color="#121622"/>
+                            <stop offset="60%" stop-color="#08090D"/>
+                            <stop offset="100%" stop-color="#040507"/>
+                        </radialGradient>
+                        <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FF0055"/>
+                            <stop offset="45%" stop-color="#E0115F"/>
+                            <stop offset="85%" stop-color="#7A00FF"/>
+                            <stop offset="100%" stop-color="#4F00B3"/>
+                        </linearGradient>
+                        <linearGradient id="popcornGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FFE600"/>
+                            <stop offset="50%" stop-color="#FFB800"/>
+                            <stop offset="100%" stop-color="#FF8A00"/>
+                        </linearGradient>
+                        <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="12" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                        </filter>
+                    </defs>
+                    <g transform="translate(400, 330)" filter="url(#subtleGlow)">
+                        <path d="M 95,-105 A 140,140 0 1,0 95,105 L 45,62 A 85,85 0 1,1 45,-62 Z M -15,-40 L 35,0 L -15,40 Z" fill="url(#brandGradient)" fill-rule="evenodd" />
+                        <g transform="translate(-72, 0)">
+                            <path d="M 0,-14 C -8,-24 -18,-16 -14,-6 C -22,0 -12,12 0,6 C 12,12 22,0 14,-6 C 18,-16 8,-24 0,-14 Z" fill="url(#popcornGold)" opacity="0.95" />
+                            <path d="M -3,-3 C -5,-7 0,-9 3,-5 C 5,-9 9,-5 7,-1 C 4,2 0,0 -3,-3 Z" fill="#D96B00" opacity="0.8" />
+                        </g>
+                    </g>
+                </svg>
+            );
+        }
 
         // Inline SVGs for Crash-Proof React Icon Rendering
         const ICON_SVGS = {
@@ -232,9 +269,9 @@
                             <p class="text-xs text-gray-400 font-mono">{this.state.error?.toString()}</p>
                             <button 
                                 onClick={() => { this.setState({ hasError: false }); if (this.props.onReset) this.props.onReset(); }}
-                                class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-500 transition"
+                                class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white font-bold text-xs hover:opacity-90 transition"
                             >
-                                Return to Home Feed
+                                Return to CineMate Home
                             </button>
                         </div>
                     );
@@ -265,7 +302,7 @@
             if (name.includes('zee')) return 'bg-[#6320ee] text-white';
             if (name.includes('sony')) return 'bg-[#FF6B00] text-white';
             if (name.includes('apple')) return 'bg-slate-700 text-white';
-            return 'bg-gradient-to-r from-[#0063e5] to-[#6320ee] text-white';
+            return 'bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] text-white';
         }
 
         // 1. LEFT VERTICAL NAVIGATION SIDEBAR (DESKTOP)
@@ -285,14 +322,14 @@
 
             return (
                 <aside class="hidden md:flex fixed left-0 top-0 bottom-0 z-50 w-16 md:w-20 glass-sidebar flex-col items-center justify-between py-6">
-                    {/* Brand Logo */}
+                    {/* CineMate Brand Logo */}
                     <div 
                         onClick={() => onNavClick('home')}
                         class="cursor-pointer group flex flex-col items-center gap-1"
-                        title="StreamPulse Home"
+                        title="CineMate Home"
                     >
-                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0063e5] via-purple-600 to-pink-600 flex items-center justify-center shadow-lg shadow-blue-600/40 group-hover:scale-110 transition duration-300">
-                            <Icon name="play" class="w-5 h-5 text-white fill-white ml-0.5" />
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#121622] via-[#1c1e2b] to-[#090a0f] flex items-center justify-center border border-white/15 shadow-xl group-hover:scale-110 transition duration-300">
+                            <CineMateLogo className="w-8 h-8" />
                         </div>
                     </div>
 
@@ -318,7 +355,7 @@
                                     title={item.label}
                                 >
                                     {isActive && (
-                                        <span class="absolute left-0 top-2 bottom-2 w-1.5 bg-gradient-to-b from-[#0063e5] to-purple-600 rounded-r-full"></span>
+                                        <span class="absolute left-0 top-2 bottom-2 w-1.5 bg-gradient-to-b from-[#FF0055] to-[#7A00FF] rounded-r-full"></span>
                                     )}
                                     <Icon name={item.icon} class="w-5 h-5" />
 
@@ -337,7 +374,7 @@
                             <div class="relative">
                                 <button
                                     onClick={() => setShowProfileMenu(!showProfileMenu)}
-                                    class="w-9 h-9 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-xs flex items-center justify-center border-2 border-white/20 hover:scale-110 transition shadow-lg cursor-pointer"
+                                    class="w-9 h-9 rounded-full bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white font-bold text-xs flex items-center justify-center border-2 border-white/20 hover:scale-110 transition shadow-lg cursor-pointer"
                                     title={user.name || user.email}
                                 >
                                     {(user.name || user.email || 'U').charAt(0).toUpperCase()}
@@ -346,7 +383,7 @@
                                 {showProfileMenu && (
                                     <div class="absolute left-16 bottom-0 w-60 bg-[#141622] border border-white/15 rounded-2xl shadow-2xl p-4 z-50 space-y-3 animate-in fade-in duration-200">
                                         <div class="border-b border-white/10 pb-2.5">
-                                            <p class="font-heading font-bold text-sm text-white line-clamp-1">{user.name || 'User Profile'}</p>
+                                            <p class="font-heading font-bold text-sm text-white line-clamp-1">{user.name || 'CineMate Profile'}</p>
                                             <p class="text-[11px] text-gray-400 line-clamp-1">{user.email}</p>
                                         </div>
 
@@ -354,7 +391,7 @@
                                             onClick={() => { setShowProfileMenu(false); onNavClick('watchlist'); }}
                                             class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-semibold flex items-center gap-2 transition"
                                         >
-                                            <Icon name="bookmark" class="w-4 h-4 text-blue-400" />
+                                            <Icon name="bookmark" class="w-4 h-4 text-pink-400" />
                                             <span>My Space (Watchlist)</span>
                                         </button>
 
@@ -383,7 +420,7 @@
         }
 
         // 2. LIVE HERO SLIDER
-        function StreamPulseHeroSlider({ slides, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+        function CineMateHeroSlider({ slides, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const heroList = Array.isArray(slides) && slides.length > 0 ? slides.slice(0, 5) : DEFAULT_HERO_SLIDES;
             const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -413,9 +450,9 @@
                     <div class="relative z-10 max-w-7xl mx-auto h-full px-6 md:px-12 flex flex-col justify-end pb-16 md:pb-20">
                         <div class="max-w-2xl space-y-4 animate-in fade-in duration-500">
                             <div class="space-y-1">
-                                <span class="text-xs md:text-sm font-bold text-blue-400 flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-                                    <span>{currentMovie.tagline || 'StreamPulse Featured • Top Rated'}</span>
+                                <span class="text-xs md:text-sm font-bold text-pink-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-[#FF0055] animate-pulse"></span>
+                                    <span>{currentMovie.tagline || 'CineMate Featured • Top Rated'}</span>
                                 </span>
                                 <p class="text-xs text-gray-300 font-medium">{currentMovie.meta || '2023 • U/A 16+ • Multi-Audio'}</p>
                             </div>
@@ -433,7 +470,7 @@
                             </div>
 
                             <p class="text-xs sm:text-sm text-gray-300 line-clamp-3 font-light leading-relaxed max-w-xl">
-                                {currentMovie.overview || 'Discover top-rated movies and web series tailored for you.'}
+                                {currentMovie.overview || 'Discover top-rated movies and web series tailored for you on CineMate.'}
                             </p>
 
                             <div class="flex items-center gap-3 pt-2">
@@ -441,7 +478,7 @@
                                     href={currentMovie.primary_link || 'https://www.netflix.com'}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="px-8 py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-500 hover:to-pink-500 text-white shadow-xl hover:scale-105 transition-all flex items-center gap-2.5"
+                                    class="px-8 py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-xl hover:scale-105 transition-all flex items-center gap-2.5"
                                 >
                                     <Icon name="play" class="w-5 h-5 fill-white" />
                                     <span>Watch Now</span>
@@ -451,7 +488,7 @@
                                     onClick={() => onToggleWatchlist(currentMovie)}
                                     class={`p-3.5 rounded-2xl font-bold text-sm border transition-all ${
                                         inWatch
-                                            ? 'bg-blue-600 border-blue-500 text-white'
+                                            ? 'bg-[#E0115F] border-[#FF0055] text-white'
                                             : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
                                     }`}
                                 >
@@ -474,7 +511,7 @@
                                 key={item.id || idx}
                                 onClick={() => setCurrentIndex(idx)}
                                 class={`relative w-16 h-10 md:w-20 md:h-12 rounded-xl overflow-hidden cursor-pointer border-2 transition-all ${
-                                    idx === currentIndex ? 'border-blue-500 scale-105 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
+                                    idx === currentIndex ? 'border-[#FF0055] scale-105 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
                                 }`}
                             >
                                 <img src={item.thumb || item.poster} alt={item.title || 'Movie'} class="w-full h-full object-cover" />
@@ -512,7 +549,7 @@
 
                         <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
                             {topRank ? (
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-[#E0115F] text-white shadow-md">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-[#FF0055] text-white shadow-md">
                                     TOP 10
                                 </span>
                             ) : (
@@ -522,7 +559,7 @@
                             )}
 
                             <span class={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${getOTTBadgeStyle(movie.primary_ott)}`}>
-                                {movie.primary_ott || 'StreamPulse'}
+                                {movie.primary_ott || 'CineMate'}
                             </span>
                         </div>
 
@@ -548,7 +585,7 @@
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={(e) => e.stopPropagation()}
-                                        class="flex-1 py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition"
+                                        class="flex-1 py-2 px-4 rounded-xl bg-gradient-to-r from-[#FF0055] to-[#7A00FF] hover:opacity-90 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition"
                                     >
                                         <Icon name="play" class="w-3.5 h-3.5 fill-white" />
                                         <span>Watch Now</span>
@@ -556,7 +593,7 @@
 
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }}
-                                        class={`p-2 rounded-xl border transition ${inWatchlist ? 'bg-blue-600 border-blue-500 text-white' : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'}`}
+                                        class={`p-2 rounded-xl border transition ${inWatchlist ? 'bg-[#E0115F] border-[#FF0055] text-white' : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'}`}
                                         title="Watchlist"
                                     >
                                         <Icon name={inWatchlist ? "check" : "plus"} class="w-4 h-4" />
@@ -574,7 +611,7 @@
                                 </div>
 
                                 <p class="text-[11px] text-gray-300 line-clamp-3 font-light leading-relaxed">
-                                    {movie.overview || 'Discover endless entertainment and tailored AI recommendations.'}
+                                    {movie.overview || 'Discover endless entertainment and tailored AI recommendations on CineMate.'}
                                 </p>
                             </div>
                         </div>
@@ -599,7 +636,7 @@
                 <section class="space-y-3 py-4 px-6 md:px-12 relative group">
                     <div class="flex items-center justify-between">
                         <h2 class="font-heading font-black text-lg md:text-xl text-white tracking-tight flex items-center gap-2">
-                            <span class="w-1.5 h-5 bg-blue-600 rounded-full inline-block"></span>
+                            <span class="w-1.5 h-5 bg-gradient-to-b from-[#FF0055] to-[#7A00FF] rounded-full inline-block"></span>
                             <span>{title}</span>
                         </h2>
                     </div>
@@ -643,7 +680,7 @@
             return (
                 <section class="space-y-4 py-6 px-6 md:px-12 relative group">
                     <h2 class="font-heading font-black text-xl md:text-2xl text-white tracking-tight flex items-center gap-2">
-                        <span class="w-2 h-6 bg-gradient-to-b from-blue-600 to-purple-600 rounded-full inline-block"></span>
+                        <span class="w-2 h-6 bg-gradient-to-b from-[#FF0055] via-[#E0115F] to-[#7A00FF] rounded-full inline-block"></span>
                         <span>Top 10 Multi-OTT Recommendations</span>
                     </h2>
 
@@ -704,14 +741,14 @@
                 <div id="search-view" class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-8 animate-in fade-in duration-300 min-h-[75vh]">
                     {/* Glassmorphic Search Bar */}
                     <div class="relative w-full">
-                        <Icon name="search" class="w-6 h-6 text-blue-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Icon name="search" class="w-6 h-6 text-pink-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                             ref={searchInputRef}
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Type title, genre, director, actor..."
-                            class="w-full py-4 pl-14 pr-12 rounded-2xl bg-[#1c1e2b] text-white placeholder-gray-400 text-base md:text-lg border border-white/15 focus:outline-none focus:border-blue-500 shadow-2xl transition"
+                            class="w-full py-4 pl-14 pr-12 rounded-2xl bg-[#1c1e2b] text-white placeholder-gray-400 text-base md:text-lg border border-white/15 focus:outline-none focus:border-[#FF0055] shadow-2xl transition"
                         />
                         {search && (
                             <button onClick={() => setSearch('')} class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
@@ -727,8 +764,8 @@
 
                         {loading && filteredMovies.length === 0 ? (
                             <div class="p-16 text-center space-y-4 glass-card rounded-3xl">
-                                <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                                <p class="text-sm text-gray-400">Fetching movies...</p>
+                                <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                <p class="text-sm text-gray-400">Fetching movies for CineMate...</p>
                             </div>
                         ) : filteredMovies.length === 0 ? (
                             <div class="p-16 text-center space-y-3 glass-card rounded-3xl">
@@ -775,8 +812,9 @@
                         </button>
 
                         <div class="space-y-1.5 pt-2">
+                            <CineMateLogo className="w-12 h-12 mx-auto drop-shadow-xl mb-1" />
                             <h2 class="font-heading font-black text-2xl text-white">Browse Categories</h2>
-                            <p class="text-xs text-gray-400">Select a genre to filter recommendations</p>
+                            <p class="text-xs text-gray-400">Select a genre to filter recommendations on CineMate</p>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -786,8 +824,8 @@
                                     onClick={() => { onSelectGenre(g); onClose(); }}
                                     class={`px-5 py-2.5 rounded-2xl text-xs font-extrabold transition-all pointer-events-auto ${
                                         selectedGenre.toUpperCase() === g.toUpperCase()
-                                            ? 'bg-blue-600 text-white shadow-lg scale-105'
-                                            : 'bg-white/5 text-gray-300 hover:text-white border border-white/10 hover:border-blue-500'
+                                            ? 'bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white shadow-lg scale-105'
+                                            : 'bg-white/5 text-gray-300 hover:text-white border border-white/10 hover:border-[#FF0055]'
                                     }`}
                                 >
                                     {g}
@@ -800,24 +838,26 @@
         }
 
         // 8. FOOTER
-        function StreamPulseFooter() {
+        function CineMateFooter() {
             return (
                 <footer class="bg-[#090a0f] border-t border-white/10 pt-12 pb-16 px-6 md:px-16 text-gray-400 text-xs mt-16">
                     <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
                         <div class="space-y-3">
-                            <h4 class="font-heading font-bold text-sm text-white">Company</h4>
-                            <ul class="space-y-2">
-                                <li><a href="#" class="hover:text-white transition">About Us</a></li>
-                                <li><a href="#" class="hover:text-white transition">Careers</a></li>
-                            </ul>
+                            <div class="flex items-center gap-2">
+                                <CineMateLogo className="w-6 h-6" />
+                                <h4 class="font-heading font-bold text-base text-white">CineMate</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 font-light leading-relaxed">
+                                AI-Powered Multi-OTT Streaming Recommendation Engine for Indian Movies & Web Series.
+                            </p>
                         </div>
 
                         <div class="space-y-3">
-                            <h4 class="font-heading font-bold text-sm text-white">View Website in</h4>
-                            <div class="flex items-center gap-2 text-white font-semibold cursor-pointer hover:text-blue-400 transition">
-                                <span>✓</span>
-                                <span>English</span>
-                            </div>
+                            <h4 class="font-heading font-bold text-sm text-white">Company</h4>
+                            <ul class="space-y-2">
+                                <li><a href="#" class="hover:text-white transition">About CineMate</a></li>
+                                <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                            </ul>
                         </div>
 
                         <div class="space-y-3">
@@ -831,14 +871,17 @@
                         <div class="space-y-3">
                             <h4 class="font-heading font-bold text-sm text-white">Connect with Us</h4>
                             <div class="flex items-center gap-4 text-base text-gray-300">
-                                <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-blue-600 hover:text-white transition">f</a>
-                                <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-blue-600 hover:text-white transition">𝕏</a>
+                                <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#FF0055] hover:text-white transition">f</a>
+                                <a href="#" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#FF0055] hover:text-white transition">𝕏</a>
                             </div>
                         </div>
                     </div>
 
                     <div class="max-w-7xl mx-auto border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between text-gray-500 text-[11px] gap-4">
-                        <p>© 2026 StreamPulse Inc. All Rights Reserved.</p>
+                        <div class="flex items-center gap-2">
+                            <CineMateLogo className="w-5 h-5" />
+                            <p>© 2026 CineMate Inc. All Rights Reserved.</p>
+                        </div>
                         <div class="flex items-center gap-4">
                             <a href="#" class="hover:text-gray-300">Terms Of Use</a>
                             <a href="#" class="hover:text-gray-300">Privacy Policy</a>
@@ -869,7 +912,7 @@
                                 key={item.id}
                                 onClick={() => onNavClick(item.id)}
                                 class={`p-2.5 rounded-full transition-all ${
-                                    currentTab === item.id ? 'bg-blue-600 text-white scale-110' : 'text-gray-400'
+                                    currentTab === item.id ? 'bg-[#FF0055] text-white scale-110' : 'text-gray-400'
                                 }`}
                             >
                                 <Icon name={item.icon} class="w-5 h-5" />
@@ -940,8 +983,8 @@
 
                         {loading || !movie ? (
                             <div class="p-20 text-center space-y-4">
-                                <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                                <p class="text-sm text-gray-400">Loading details...</p>
+                                <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                <p class="text-sm text-gray-400">Loading movie details...</p>
                             </div>
                         ) : (
                             <div class="overflow-y-auto hide-scrollbar flex-1 pb-32">
@@ -952,7 +995,7 @@
 
                                 <div class="p-6 md:p-8 -mt-16 relative z-10 space-y-6 pb-28">
                                     <div class="flex items-center gap-3 text-xs font-bold text-gray-300">
-                                        <span class={`px-3 py-0.5 rounded text-[10px] font-black uppercase ${getOTTBadgeStyle(movie.primary_ott)}`}>{movie.primary_ott || 'StreamPulse'}</span>
+                                        <span class={`px-3 py-0.5 rounded text-[10px] font-black uppercase ${getOTTBadgeStyle(movie.primary_ott)}`}>{movie.primary_ott || 'CineMate'}</span>
                                         <span>{movie.year || 2023}</span>
                                         <span>•</span>
                                         <span class="text-amber-400 font-extrabold flex items-center gap-1">
@@ -962,7 +1005,7 @@
                                     </div>
 
                                     <h1 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight">{movie.title}</h1>
-                                    <p class="text-xs text-blue-400 font-bold">{movie.genre}</p>
+                                    <p class="text-xs text-pink-400 font-bold">{movie.genre}</p>
                                     <p class="text-xs md:text-sm text-gray-300 leading-relaxed font-light">{movie.overview}</p>
 
                                     <div class="space-y-3 pt-2">
@@ -972,14 +1015,14 @@
                                                 href={movie.primary_link || 'https://www.netflix.com'}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                class="px-8 py-3.5 rounded-2xl font-black text-xs md:text-sm bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-xl flex items-center gap-2 relative z-20 pointer-events-auto hover:scale-105 transition"
+                                                class="px-8 py-3.5 rounded-2xl font-black text-xs md:text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-xl flex items-center gap-2 relative z-20 pointer-events-auto hover:scale-105 transition"
                                             >
                                                 <Icon name="play" class="w-4 h-4 fill-white" />
                                                 <span>Watch on {movie.primary_ott || 'OTT Platform'}</span>
                                             </a>
                                             <button
                                                 onClick={() => onToggleWatchlist(movie)}
-                                                class={`px-6 py-3.5 rounded-2xl font-bold text-xs md:text-sm border transition relative z-20 pointer-events-auto hover:scale-105 ${inWatch ? 'bg-blue-600 border-blue-500 text-white' : 'glass-card text-white'}`}
+                                                class={`px-6 py-3.5 rounded-2xl font-bold text-xs md:text-sm border transition relative z-20 pointer-events-auto hover:scale-105 ${inWatch ? 'bg-[#E0115F] border-[#FF0055] text-white' : 'glass-card text-white'}`}
                                             >
                                                 <Icon name={inWatch ? "check" : "plus"} class="w-4 h-4" />
                                                 <span>{inWatch ? 'In My Space' : 'Add to My Space'}</span>
@@ -991,8 +1034,8 @@
                                     {recommendations.length > 0 && (
                                         <div class="pt-6 border-t border-white/10 space-y-4">
                                             <h3 class="font-heading font-bold text-base text-white flex items-center gap-2">
-                                                <Icon name="sparkles" class="w-4 h-4 text-blue-400" />
-                                                <span>More Like This (AI Recommendations)</span>
+                                                <Icon name="sparkles" class="w-4 h-4 text-pink-400" />
+                                                <span>More Like This (CineMate AI Recommendations)</span>
                                             </h3>
                                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                                 {recommendations.map((rec) => (
@@ -1015,7 +1058,7 @@
             );
         }
 
-        // 11. AUTH MODAL
+        // 11. AUTH MODAL WITH CINEMATE LOGO
         function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             const [isSignUp, setIsSignUp] = useState(false);
             const [name, setName] = useState('');
@@ -1071,12 +1114,13 @@
                             <Icon name="x" class="w-5 h-5" />
                         </button>
 
-                        <div class="relative z-10 space-y-5 pt-4">
-                            <div class="text-center space-y-1">
+                        <div class="relative z-10 space-y-5 pt-2">
+                            <div class="text-center space-y-2">
+                                <CineMateLogo className="w-14 h-14 mx-auto drop-shadow-2xl mb-1" />
                                 <h2 class="font-heading font-black text-2xl text-white">
-                                    {isSignUp ? 'Join StreamPulse' : 'Sign In'}
+                                    {isSignUp ? 'Join CineMate' : 'Sign In to Your CineMate Account'}
                                 </h2>
-                                <p class="text-xs text-gray-400">Multi-OTT Movie Recommendations</p>
+                                <p class="text-xs text-gray-400">AI Multi-OTT Movie & Web Series Engine</p>
                             </div>
 
                             {error && (
@@ -1093,7 +1137,7 @@
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         placeholder="Full Name"
-                                        class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-blue-500"
+                                        class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
                                     />
                                 )}
 
@@ -1103,7 +1147,7 @@
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="Email Address"
-                                    class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-blue-500"
+                                    class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
                                 />
 
                                 <input
@@ -1112,24 +1156,24 @@
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Password"
-                                    class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-blue-500"
+                                    class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
                                 />
 
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    class="w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-lg shadow-blue-600/40 transition mt-2 disabled:opacity-50 pointer-events-auto"
+                                    class="w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-lg transition mt-2 disabled:opacity-50 pointer-events-auto"
                                 >
-                                    {loading ? 'Processing...' : isSignUp ? 'Create Account' : 'Sign In'}
+                                    {loading ? 'Processing...' : isSignUp ? 'Create CineMate Account' : 'Sign In'}
                                 </button>
                             </form>
 
                             <div class="text-center text-xs text-gray-400 pt-2">
-                                <span>{isSignUp ? 'Already have an account?' : 'New to StreamPulse?'}</span>{' '}
+                                <span>{isSignUp ? 'Already have an account?' : 'New to CineMate?'}</span>{' '}
                                 <button
                                     type="button"
                                     onClick={() => { setIsSignUp(!isSignUp); setError(''); }}
-                                    class="text-blue-400 font-bold hover:underline pointer-events-auto"
+                                    class="text-pink-400 font-bold hover:underline pointer-events-auto"
                                 >
                                     {isSignUp ? 'Sign In' : 'Sign up now'}
                                 </button>
@@ -1168,10 +1212,10 @@
                 };
             }, [isModalOpen]);
 
-            // Synchronize User
+            // Synchronize User (checking both cinemate_user & legacy streampulse_user)
             useEffect(() => {
                 try {
-                    const savedUser = localStorage.getItem('streampulse_user');
+                    const savedUser = localStorage.getItem('cinemate_user') || localStorage.getItem('streampulse_user');
                     if (savedUser) setUser(JSON.parse(savedUser));
                 } catch (e) {}
             }, []);
@@ -1185,7 +1229,7 @@
                         .catch(() => setWatchlist([]));
                 } else {
                     try {
-                        const saved = localStorage.getItem('streampulse_watchlist');
+                        const saved = localStorage.getItem('cinemate_watchlist') || localStorage.getItem('streampulse_watchlist');
                         if (saved) setWatchlist(JSON.parse(saved));
                     } catch (e) {}
                 }
@@ -1204,10 +1248,13 @@
 
             const handleLogout = () => {
                 setUser(null);
-                try { localStorage.removeItem('streampulse_user'); } catch (e) {}
+                try { 
+                    localStorage.removeItem('cinemate_user');
+                    localStorage.removeItem('streampulse_user');
+                } catch (e) {}
                 // Fallback to local watchlist
                 try {
-                    const saved = localStorage.getItem('streampulse_watchlist');
+                    const saved = localStorage.getItem('cinemate_watchlist') || localStorage.getItem('streampulse_watchlist');
                     setWatchlist(saved ? JSON.parse(saved) : []);
                 } catch (e) {
                     setWatchlist([]);
@@ -1263,7 +1310,9 @@
                     setWatchlist(prev => {
                         const exists = Array.isArray(prev) && prev.some(m => m && m.id === movie.id);
                         const updated = exists ? prev.filter(m => m && m.id !== movie.id) : [...(prev || []), movie];
-                        try { localStorage.setItem('streampulse_watchlist', JSON.stringify(updated)); } catch (e) {}
+                        try { 
+                            localStorage.setItem('cinemate_watchlist', JSON.stringify(updated));
+                        } catch (e) {}
                         return updated;
                     });
                 }
@@ -1287,7 +1336,7 @@
             });
 
             return (
-                <div class="min-h-screen bg-[#090a0f] text-gray-100 flex selection:bg-blue-600 selection:text-white">
+                <div class="min-h-screen bg-[#090a0f] text-gray-100 flex selection:bg-[#FF0055] selection:text-white">
                     
                     {/* Left Navigation Sidebar */}
                     <LeftVerticalSidebar 
@@ -1303,7 +1352,10 @@
                     <AuthModal 
                         isOpen={showAuthModal}
                         onClose={() => setShowAuthModal(false)}
-                        onAuthSuccess={(u) => { setUser(u); localStorage.setItem('streampulse_user', JSON.stringify(u)); }}
+                        onAuthSuccess={(u) => { 
+                            setUser(u); 
+                            localStorage.setItem('cinemate_user', JSON.stringify(u)); 
+                        }}
                     />
 
                     <GenreSelectorModal 
@@ -1337,26 +1389,26 @@
                                     <div class="border-b border-white/10 pb-4 flex items-center justify-between flex-wrap gap-4">
                                         <div>
                                             <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
-                                                <Icon name="bookmark" class="w-8 h-8 text-blue-500" />
+                                                <Icon name="bookmark" class="w-8 h-8 text-pink-500" />
                                                 <span>My Space</span>
                                             </h1>
                                             <p class="text-xs text-gray-400 mt-1">
-                                                {user ? `Saved watchlist titles for ${user.email}` : 'Saved titles stored in your personal space'}
+                                                {user ? `Saved watchlist titles for ${user.email}` : 'Saved titles stored in your personal CineMate space'}
                                             </p>
                                         </div>
                                         {user ? (
                                             <div class="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-2xl shadow-lg">
-                                                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-xs flex items-center justify-center border border-white/20">
+                                                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white font-bold text-xs flex items-center justify-center border border-white/20">
                                                     {(user.name || user.email || 'U').charAt(0).toUpperCase()}
                                                 </div>
                                                 <div class="hidden sm:block text-left">
-                                                    <p class="text-xs font-bold text-white line-clamp-1">{user.name || 'User Profile'}</p>
+                                                    <p class="text-xs font-bold text-white line-clamp-1">{user.name || 'CineMate Profile'}</p>
                                                     <p class="text-[10px] text-gray-400 line-clamp-1">{user.email}</p>
                                                 </div>
                                                 <button 
                                                     onClick={handleLogout}
                                                     class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-red-600/20 border border-red-500/40 text-red-300 hover:bg-red-600 hover:text-white transition shadow-lg flex items-center gap-1.5 ml-1"
-                                                    title="Sign Out of Account"
+                                                    title="Sign Out of CineMate"
                                                 >
                                                     <Icon name="log-out" class="w-3.5 h-3.5" />
                                                     <span>Sign Out</span>
@@ -1365,7 +1417,7 @@
                                         ) : (
                                             <button 
                                                 onClick={() => setShowAuthModal(true)}
-                                                class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 transition shadow-lg flex items-center gap-2"
+                                                class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white hover:opacity-90 transition shadow-lg flex items-center gap-2"
                                             >
                                                 <Icon name="user" class="w-4 h-4" />
                                                 <span>Sign In to Sync Across Devices</span>
@@ -1375,7 +1427,7 @@
 
                                     {(!watchlist || watchlist.length === 0) ? (
                                         <div class="p-16 text-center space-y-4 glass-card rounded-3xl my-8 border border-white/10 shadow-2xl">
-                                            <div class="w-16 h-16 rounded-full bg-blue-600/10 border border-blue-500/20 flex items-center justify-center mx-auto text-blue-400">
+                                            <div class="w-16 h-16 rounded-full bg-pink-600/10 border border-pink-500/20 flex items-center justify-center mx-auto text-pink-400">
                                                 <Icon name="bookmark" class="w-8 h-8" />
                                             </div>
                                             <h3 class="font-heading font-bold text-xl text-white">Your Watchlist is empty</h3>
@@ -1384,7 +1436,7 @@
                                             </p>
                                             <button
                                                 onClick={() => handleNavClick('search')}
-                                                class="px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-extrabold text-xs shadow-xl hover:scale-105 transition mt-2 inline-flex items-center gap-2"
+                                                class="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] text-white font-extrabold text-xs shadow-xl hover:scale-105 transition mt-2 inline-flex items-center gap-2"
                                             >
                                                 <Icon name="search" class="w-4 h-4" />
                                                 <span>Explore Movies & Shows</span>
@@ -1411,15 +1463,15 @@
                                 <div id="movies-view" class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-6 animate-in fade-in duration-300 min-h-[75vh]">
                                     <div class="border-b border-white/10 pb-4">
                                         <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
-                                            <Icon name="film" class="w-8 h-8 text-blue-500" />
+                                            <Icon name="film" class="w-8 h-8 text-pink-500" />
                                             <span>Movies Catalog ({moviesCatalogList.length > 0 ? moviesCatalogList.length : catalogMovies.length})</span>
                                         </h1>
-                                        <p class="text-xs text-gray-400 mt-1">Trending feature films across Indian & Global OTT platforms</p>
+                                        <p class="text-xs text-gray-400 mt-1">Trending feature films across Indian & Global OTT platforms on CineMate</p>
                                     </div>
 
                                     {loadingCatalog && moviesCatalogList.length === 0 ? (
                                         <div class="p-16 text-center space-y-4 glass-card rounded-3xl">
-                                            <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                            <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
                                             <p class="text-sm text-gray-400">Loading Movies Catalog...</p>
                                         </div>
                                     ) : (
@@ -1443,7 +1495,7 @@
                                 <div id="tv-view" class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-6 animate-in fade-in duration-300 min-h-[75vh]">
                                     <div class="border-b border-white/10 pb-4">
                                         <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
-                                            <Icon name="tv" class="w-8 h-8 text-blue-500" />
+                                            <Icon name="tv" class="w-8 h-8 text-pink-500" />
                                             <span>TV & Web Series Catalog ({tvCatalogList.length > 0 ? tvCatalogList.length : catalogMovies.length})</span>
                                         </h1>
                                         <p class="text-xs text-gray-400 mt-1">Binge-worthy shows & web series across Netflix, Prime Video, JioHotstar</p>
@@ -1451,7 +1503,7 @@
 
                                     {loadingCatalog && tvCatalogList.length === 0 ? (
                                         <div class="p-16 text-center space-y-4 glass-card rounded-3xl">
-                                            <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                            <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
                                             <p class="text-sm text-gray-400">Loading TV Series Catalog...</p>
                                         </div>
                                     ) : (
@@ -1475,8 +1527,8 @@
                                 <div id="home-view" class="space-y-6 min-h-[75vh]">
                                     {selectedGenre !== 'ALL' && (
                                         <div class="max-w-7xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
-                                            <div class="flex items-center gap-2.5 bg-blue-600/30 border border-blue-500/40 px-4 py-2 rounded-full text-xs text-white shadow-lg">
-                                                <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                            <div class="flex items-center gap-2.5 bg-[#FF0055]/20 border border-[#FF0055]/40 px-4 py-2 rounded-full text-xs text-white shadow-lg">
+                                                <span class="w-2 h-2 rounded-full bg-[#FF0055] animate-pulse"></span>
                                                 <span>Category Filter: {selectedGenre}</span>
                                             </div>
                                             <button 
@@ -1489,7 +1541,7 @@
                                     )}
 
                                     {/* Auto-Rotating Live Hero Slider */}
-                                    <StreamPulseHeroSlider 
+                                    <CineMateHeroSlider 
                                         slides={top10Movies.length > 0 ? top10Movies : (catalogMovies.length > 0 ? catalogMovies : DEFAULT_HERO_SLIDES)}
                                         onSelectMovie={(id) => setSelectedMovieId(id)}
                                         onToggleWatchlist={handleToggleWatchlist}
@@ -1508,7 +1560,7 @@
 
                                         {/* Matched to You AI Recommendations Row */}
                                         <VerticalMovieRow 
-                                            title="Matched to You (AI Recommendations)"
+                                            title="Matched to You (CineMate AI Recommendations)"
                                             movies={catalogMovies.length > 0 ? catalogMovies.slice(0, 12) : DEFAULT_HERO_SLIDES}
                                             onSelectMovie={(id) => setSelectedMovieId(id)}
                                             onToggleWatchlist={handleToggleWatchlist}
@@ -1539,7 +1591,7 @@
                         </ErrorBoundary>
 
                         {/* Footer */}
-                        <StreamPulseFooter />
+                        <CineMateFooter />
                     </main>
 
                     {/* Movie Detail Modal */}

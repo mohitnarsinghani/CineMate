@@ -161,7 +161,7 @@ def get_platform_badge_info(platform_name):
     """
     if not platform_name:
         return {
-            "name": "StreamPulse",
+            "name": "CineMate",
             "bg_gradient": "from-red-600 to-purple-600",
             "border": "border-red-500/40",
             "text": "text-white"

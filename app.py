@@ -146,7 +146,7 @@ def format_movie_item(row, similarity_score=None):
             "badge": badge
         })
 
-    primary_ott = ott_list[0] if len(ott_list) > 0 else "StreamPulse"
+    primary_ott = ott_list[0] if len(ott_list) > 0 else "CineMate"
     primary_link = get_ott_direct_link(primary_ott, title) if len(ott_list) > 0 else "https://www.google.com"
     primary_badge = get_platform_badge_info(primary_ott)
 

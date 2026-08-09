@@ -1,4 +1,4 @@
-# StreamPulse - Multi-OTT AI Recommendation Engine 🚀
+# CineMate - Multi-OTT AI Recommendation Engine 🚀
 
 A full-stack, AI-powered Multi-OTT Streaming Recommendation web application built using **Python Flask**, **Scikit-learn TF-IDF Vectorizer**, **SQLite Auth & Watchlist**, and a modern **React + Tailwind CSS** glassmorphic frontend inspired by **JioHotstar** and **Amazon Prime Video**.
 
@@ -66,7 +66,7 @@ A full-stack, AI-powered Multi-OTT Streaming Recommendation web application buil
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
-| `GET /` | `GET` | Serves unified StreamPulse React Frontend Web Application |
+| `GET /` | `GET` | Serves unified CineMate React Frontend Web Application |
 | `GET /api/movies` | `GET` | Returns filtered paginated movies/series. Params: `ott`, `media_type`, `genre`, `search`, `page`, `limit`, `sort` |
 | `GET /api/movie/<id>` | `GET` | Returns full metadata for item, clean OTT list, streaming links, primary badge |
 | `GET /api/recommend/<id>` | `GET` | Returns top 6 AI recommended titles based on TF-IDF Cosine Similarity |
@@ -97,7 +97,7 @@ python app.py
 ```
 
 ### 3. Open in Browser
-Navigate to `http://127.0.0.1:5000` or `http://localhost:5000` to launch **StreamPulse**!
+Navigate to `http://127.0.0.1:5000` or `http://localhost:5000` to launch **CineMate**!
 
 ---
 
