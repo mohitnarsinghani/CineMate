@@ -70,6 +70,7 @@
     <div id="root"></div>
 
     <script type="text/babel">
+    {% raw %}
         const { useState, useEffect, useRef, useMemo } = React;
 
         const PLATFORMS_FILTER_LIST = [
@@ -1248,6 +1249,7 @@
         root.render(<App />);
 
         setTimeout(() => lucide.createIcons(), 100);
+    {% endraw %}
     </script>
 </body>
 </html>
