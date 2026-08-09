@@ -182,8 +182,8 @@
             return 'bg-gradient-to-r from-[#0063e5] to-[#6320ee] text-white';
         }
 
-        // 1. LEFT VERTICAL NAVIGATION SIDEBAR (DESKTOP) - 100% WORKING TABS
-        function LeftVerticalSidebar({ activeTab, setActiveTab, user, onOpenAuth, onOpenGenre, onOpenMood }) {
+        // 1. LEFT VERTICAL NAVIGATION SIDEBAR (DESKTOP) - 100% RELIABLE CLICK HANDLERS
+        function LeftVerticalSidebar({ activeTab, onNavClick, user, onOpenAuth, onOpenGenre, onOpenMood }) {
             const navItems = [
                 { id: 'Home', label: 'Home', icon: 'home' },
                 { id: 'Search', label: 'Search & Explore', icon: 'search' },
@@ -199,9 +199,9 @@
                     
                     {/* Brand Logo */}
                     <div 
-                        onClick={() => setActiveTab('Home')}
+                        onClick={() => onNavClick('Home')}
                         class="cursor-pointer group flex flex-col items-center gap-1"
-                        title="StreamPulse"
+                        title="StreamPulse Home"
                     >
                         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0063e5] via-purple-600 to-pink-600 flex items-center justify-center shadow-lg shadow-blue-600/40 group-hover:scale-110 transition duration-300">
                             <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
@@ -221,7 +221,7 @@
                                         } else if (item.id === 'Moods') {
                                             onOpenMood();
                                         } else {
-                                            setActiveTab(item.id);
+                                            onNavClick(item.id);
                                         }
                                     }}
                                     class={`relative p-3 rounded-2xl transition-all duration-200 group flex items-center justify-center ${
@@ -249,7 +249,7 @@
                     <div class="flex flex-col items-center">
                         {user ? (
                             <button
-                                onClick={() => setActiveTab('My List')}
+                                onClick={() => onNavClick('My List')}
                                 class="w-9 h-9 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-xs flex items-center justify-center border-2 border-white/20 hover:scale-110 transition shadow-lg"
                                 title={user.name}
                             >
@@ -273,7 +273,6 @@
         function StreamPulseHeroSlider({ slides, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const heroList = slides && slides.length > 0 ? slides.slice(0, 5) : DEFAULT_HERO_SLIDES;
             const [currentIndex, setCurrentIndex] = useState(0);
-            const [isMuted, setIsMuted] = useState(true);
 
             useEffect(() => {
                 const timer = setInterval(() => {
@@ -286,7 +285,6 @@
 
             return (
                 <div class="relative w-full h-[540px] md:h-[620px] lg:h-[680px] overflow-hidden bg-[#090a0f] group">
-                    
                     <div class="absolute inset-0 z-0">
                         <img 
                             key={currentMovie.id}
@@ -300,7 +298,6 @@
 
                     <div class="relative z-10 max-w-7xl mx-auto h-full px-6 md:px-12 flex flex-col justify-end pb-16 md:pb-20">
                         <div class="max-w-2xl space-y-4 animate-in fade-in duration-500">
-                            
                             <div class="space-y-1">
                                 <span class="text-xs md:text-sm font-bold text-blue-400 flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
@@ -357,7 +354,6 @@
                         </div>
                     </div>
 
-                    {/* Thumbnail Switcher */}
                     <div class="hidden sm:flex absolute right-6 md:right-12 bottom-12 z-20 items-center gap-2 glass-card p-2 rounded-2xl border border-white/10">
                         {heroList.map((item, idx) => (
                             <div
@@ -386,11 +382,9 @@
                     onClick={() => onSelectMovie(movie.id)}
                     class="relative aspect-[2/3] w-full cursor-pointer group/card"
                 >
-                    {/* Base Vertical 2:3 Card */}
                     <div class="w-full h-full rounded-2xl overflow-hidden glass-card border border-white/10 bg-[#141622] relative shadow-xl">
                         <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover group-hover/card:scale-105 transition duration-300" loading="lazy" />
 
-                        {/* Badges */}
                         <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
                             {topRank ? (
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-[#E0115F] text-white shadow-md">
@@ -407,16 +401,13 @@
                             </span>
                         </div>
 
-                        {/* Title overlay */}
                         <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black via-black/40 to-transparent">
                             <h4 class="font-heading font-bold text-xs text-white line-clamp-1">{movie.title}</h4>
                         </div>
                     </div>
 
-                    {/* JIOHOTSTAR FLOATING HOVER CARD EXPANSION POPOVER (MATCHING SCREENSHOT 2) */}
                     {isHovered && (
                         <div class="hidden sm:block absolute bottom-0 left-1/2 -translate-x-1/2 w-72 md:w-80 bg-[#1c1e27] border border-white/20 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 pointer-events-auto">
-                            {/* Backdrop Header */}
                             <div class="relative h-40 w-full bg-[#090a0f]">
                                 <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover object-top filter brightness-90" />
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#1c1e27] via-transparent to-transparent"></div>
@@ -425,9 +416,7 @@
                                 </div>
                             </div>
 
-                            {/* Hover Card Content */}
                             <div class="p-4 space-y-3">
-                                {/* Buttons */}
                                 <div class="flex items-center gap-2">
                                     <a
                                         href={movie.primary_link || 'https://www.netflix.com'}
@@ -449,7 +438,6 @@
                                     </button>
                                 </div>
 
-                                {/* Metadata */}
                                 <div class="flex items-center gap-2 text-[11px] font-semibold text-gray-300">
                                     <span>{movie.year || 2023}</span>
                                     <span>•</span>
@@ -460,7 +448,6 @@
                                     <span class="text-gray-400">{movie.genre_list ? movie.genre_list[0] : movie.genre}</span>
                                 </div>
 
-                                {/* Synopsis Overview */}
                                 <p class="text-[11px] text-gray-300 line-clamp-3 font-light leading-relaxed">
                                     {movie.overview || 'Discover endless entertainment and tailored AI recommendations.'}
                                 </p>
@@ -561,11 +548,10 @@
             );
         }
 
-        // 6. SEARCH & EXPLORE SCREEN (AUTO-FOCUS INPUT)
+        // 6. SEARCH & EXPLORE SCREEN (AUTO-FOCUS INPUT WITH IMMEDIATE SEARCH RESULTS)
         function SearchExploreScreen({ search, setSearch, catalogMovies, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const searchInputRef = useRef(null);
 
-            // Auto-focus input on mount
             useEffect(() => {
                 if (searchInputRef.current) {
                     searchInputRef.current.focus();
@@ -577,13 +563,13 @@
                     
                     {/* Full Width Search Bar */}
                     <div class="relative w-full">
-                        <i data-lucide="search" class="w-6 h-6 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <i data-lucide="search" class="w-6 h-6 text-blue-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         <input
                             ref={searchInputRef}
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Movies, shows and more"
+                            placeholder="Type movie name, actors, directors, genres..."
                             class="w-full py-4 pl-14 pr-12 rounded-2xl bg-[#1c1e2b] text-white placeholder-gray-400 text-base md:text-lg border border-white/10 focus:outline-none focus:border-blue-500 shadow-2xl transition"
                         />
                         {search && (
@@ -595,20 +581,28 @@
 
                     <div class="space-y-4">
                         <h2 class="font-heading font-black text-xl md:text-2xl text-white tracking-tight">
-                            {search ? `Search Results for "${search}"` : 'Trending in India'}
+                            {search ? `Search Results for "${search}" (${catalogMovies.length})` : 'Trending & Popular in India'}
                         </h2>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                            {catalogMovies.map((movie) => (
-                                <HoverPosterCard 
-                                    key={movie.id}
-                                    movie={movie}
-                                    onSelectMovie={onSelectMovie}
-                                    onToggleWatchlist={onToggleWatchlist}
-                                    isInWatchlist={isInWatchlist(movie.id)}
-                                />
-                            ))}
-                        </div>
+                        {catalogMovies.length === 0 ? (
+                            <div class="p-16 text-center space-y-3 glass-card rounded-3xl">
+                                <i data-lucide="search-x" class="w-12 h-12 text-gray-500 mx-auto"></i>
+                                <h3 class="font-heading font-bold text-lg text-white">No Movies Found</h3>
+                                <p class="text-xs text-gray-400 max-w-sm mx-auto">Try searching for different keywords like "Action", "Avatar", "Oppenheimer", "Comedy", etc.</p>
+                            </div>
+                        ) : (
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                {catalogMovies.map((movie) => (
+                                    <HoverPosterCard 
+                                        key={movie.id}
+                                        movie={movie}
+                                        onSelectMovie={onSelectMovie}
+                                        onToggleWatchlist={onToggleWatchlist}
+                                        isInWatchlist={isInWatchlist(movie.id)}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             );
@@ -689,7 +683,6 @@
             return (
                 <footer class="bg-[#090a0f] border-t border-white/10 pt-12 pb-16 px-6 md:px-16 text-gray-400 text-xs mt-16">
                     <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-                        
                         <div class="space-y-3">
                             <h4 class="font-heading font-bold text-sm text-white">Company</h4>
                             <ul class="space-y-2">
@@ -736,7 +729,7 @@
         }
 
         // 10. MOBILE FLOATING BOTTOM DOCK
-        function MobileBottomDock({ activeTab, setActiveTab, user, onOpenAuth }) {
+        function MobileBottomDock({ activeTab, onNavClick, user, onOpenAuth }) {
             return (
                 <div class="block md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
                     <div class="glass-dock px-6 py-3 rounded-full shadow-2xl flex items-center gap-7">
@@ -749,7 +742,7 @@
                         ].map((item) => (
                             <button
                                 key={item.id}
-                                onClick={() => setActiveTab(item.id)}
+                                onClick={() => onNavClick(item.id)}
                                 class={`p-2.5 rounded-full transition-all ${
                                     activeTab === item.id ? 'bg-blue-600 text-white scale-110' : 'text-gray-400'
                                 }`}
@@ -762,7 +755,7 @@
             );
         }
 
-        // 11. MOVIE DETAIL MODAL (WITH HOVER CARDS ON RECOMMENDATIONS!)
+        // 11. MOVIE DETAIL MODAL
         function MovieDetailsModal({ movieId, onClose, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const [movie, setMovie] = useState(null);
             const [recommendations, setRecommendations] = useState([]);
@@ -847,7 +840,7 @@
                                         </div>
                                     </div>
 
-                                    {/* AI RECOMMENDATIONS WITH HOVER EXPANSION CARDS! */}
+                                    {/* AI RECOMMENDATIONS WITH HOVER CARDS */}
                                     {recommendations.length > 0 && (
                                         <div class="pt-6 border-t border-white/10 space-y-4">
                                             <h3 class="font-heading font-bold text-base text-white flex items-center gap-2">
@@ -1006,6 +999,7 @@
             const [showGenreModal, setShowGenreModal] = useState(false);
             const [showMoodModal, setShowMoodModal] = useState(false);
 
+            // Synchronize User
             useEffect(() => {
                 try {
                     const savedUser = localStorage.getItem('streampulse_user');
@@ -1013,6 +1007,7 @@
                 } catch (e) {}
             }, []);
 
+            // Synchronize Watchlist
             useEffect(() => {
                 if (user && user.id) {
                     fetch(`/api/watchlist?user_id=${user.id}`)
@@ -1026,6 +1021,23 @@
                 }
             }, [user]);
 
+            // Central Navigation & Filter Handler
+            const handleNavClick = (tabId) => {
+                setActiveTab(tabId);
+                // Clear active text search & filter overrides when clicking primary tabs
+                if (tabId === 'Home') {
+                    setSearch('');
+                    setSelectedGenre('ALL');
+                    setSelectedMood(null);
+                } else if (tabId === 'Movies' || tabId === 'TV') {
+                    setSearch('');
+                    setSelectedGenre('ALL');
+                    setSelectedMood(null);
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // Fetch Main Movies & Top 10 with filter handling
             useEffect(() => {
                 const mediaFilter = activeTab === 'Movies' ? 'movie' : activeTab === 'TV' ? 'tv' : 'all';
                 const moodGenre = selectedMood ? selectedMood.genres.join(',') : (selectedGenre === 'ALL' ? 'all' : selectedGenre);
@@ -1077,10 +1089,7 @@
                     {/* Left Navigation Sidebar */}
                     <LeftVerticalSidebar 
                         activeTab={activeTab}
-                        setActiveTab={(tab) => {
-                            setActiveTab(tab);
-                            if (tab === 'Home') { setSelectedGenre('ALL'); setSelectedMood(null); }
-                        }}
+                        onNavClick={handleNavClick}
                         user={user}
                         onOpenAuth={() => setShowAuthModal(true)}
                         onOpenGenre={() => setShowGenreModal(true)}
@@ -1098,16 +1107,16 @@
                         isOpen={showGenreModal}
                         onClose={() => setShowGenreModal(false)}
                         selectedGenre={selectedGenre}
-                        onSelectGenre={(g) => setSelectedGenre(g)}
+                        onSelectGenre={(g) => { setSelectedGenre(g); setSelectedMood(null); }}
                     />
 
                     <MoodSelectorModal 
                         isOpen={showMoodModal}
                         onClose={() => setShowMoodModal(false)}
-                        onSelectMood={(m) => setSelectedMood(m)}
+                        onSelectMood={(m) => { setSelectedMood(m); setSelectedGenre('ALL'); }}
                     />
 
-                    {/* Main Body */}
+                    {/* Main Workspace Body */}
                     <div class="flex-1 w-full ml-0 md:ml-20">
                         {activeTab === 'Search' ? (
                             /* Search & Explore View */
@@ -1155,21 +1164,32 @@
                         ) : (
                             /* Home / Feed / Movies / TV Views */
                             <>
-                                {(selectedGenre !== 'ALL' || selectedMood) && (
-                                    <div class="max-w-7xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
-                                        <div class="flex items-center gap-2.5 bg-blue-600/30 border border-blue-500/40 px-4 py-2 rounded-full text-xs text-white">
-                                            <span>
-                                                {selectedMood ? `${selectedMood.emoji} Mood: ${selectedMood.label}` : `Genre: ${selectedGenre}`}
-                                            </span>
-                                        </div>
-                                        <button 
-                                            onClick={() => { setSelectedGenre('ALL'); setSelectedMood(null); }}
-                                            class="text-xs text-gray-400 hover:text-white underline"
-                                        >
-                                            Clear Filters
-                                        </button>
+                                {/* Dynamic Active Filter / Category Header Pill */}
+                                <div class="max-w-7xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5 bg-blue-600/30 border border-blue-500/40 px-4 py-2 rounded-full text-xs text-white shadow-lg">
+                                        <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                        <span>
+                                            {selectedMood 
+                                                ? `${selectedMood.emoji} Mood Filter: ${selectedMood.label}` 
+                                                : selectedGenre !== 'ALL' 
+                                                ? `Category Filter: ${selectedGenre}` 
+                                                : activeTab === 'Movies' 
+                                                ? '🎬 Category: Movies Only' 
+                                                : activeTab === 'TV' 
+                                                ? '📺 Category: TV & Web Series Only' 
+                                                : '⚡ StreamPulse Home'}
+                                        </span>
                                     </div>
-                                )}
+
+                                    {(selectedGenre !== 'ALL' || selectedMood || activeTab !== 'Home') && (
+                                        <button 
+                                            onClick={() => handleNavClick('Home')}
+                                            class="text-xs text-gray-400 hover:text-white underline font-semibold"
+                                        >
+                                            Reset to Home Feed
+                                        </button>
+                                    )}
+                                </div>
 
                                 {/* Auto-Rotating Live Hero Slider */}
                                 <StreamPulseHeroSlider 
@@ -1179,8 +1199,9 @@
                                     isInWatchlist={isInWatchlist}
                                 />
 
-                                {/* Horizontal Rows with Hover Cards */}
+                                {/* Main Horizontal Movie Rows */}
                                 <div class="max-w-7xl mx-auto space-y-6 pt-4 pb-12">
+                                    {/* Giant 3D Numbers Top 10 Row */}
                                     <Top10GiantVerticalRow 
                                         movies={top10Movies}
                                         onSelectMovie={(id) => setSelectedMovieId(id)}
@@ -1188,6 +1209,7 @@
                                         isInWatchlist={isInWatchlist}
                                     />
 
+                                    {/* Matched to You AI Recommendations Row */}
                                     <VerticalMovieRow 
                                         title="Matched to You (AI Recommendations)"
                                         movies={catalogMovies.slice(0, 12)}
@@ -1196,6 +1218,7 @@
                                         isInWatchlist={isInWatchlist}
                                     />
 
+                                    {/* Blockbuster Row */}
                                     <VerticalMovieRow 
                                         title={activeTab === 'Movies' ? 'Trending Movies' : activeTab === 'TV' ? 'Popular Web Series' : 'Blockbuster Movies & Web Series'}
                                         movies={catalogMovies.slice(12, 24)}
@@ -1204,6 +1227,7 @@
                                         isInWatchlist={isInWatchlist}
                                     />
 
+                                    {/* Popular Catalog Row */}
                                     <VerticalMovieRow 
                                         title="Popular on Netflix, Prime Video & JioHotstar"
                                         movies={catalogMovies.slice(24, 36)}
@@ -1228,10 +1252,10 @@
                         isInWatchlist={isInWatchlist}
                     />
 
-                    {/* Mobile Floating Dock */}
+                    {/* Mobile Floating Bottom Dock */}
                     <MobileBottomDock 
                         activeTab={activeTab}
-                        setActiveTab={setActiveTab}
+                        onNavClick={handleNavClick}
                         user={user}
                         onOpenAuth={() => setShowAuthModal(true)}
                     />
