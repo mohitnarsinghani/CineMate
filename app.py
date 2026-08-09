@@ -20,6 +20,7 @@ DB_PATH = 'users.db'
 
 df_movies = None
 cosine_sim_matrix = None
+overview_sim_matrix = None
 all_unique_genres = []
 all_unique_otts = []
 
@@ -60,8 +61,14 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
+def parse_genres_set(g_str):
+    return set(x.strip().lower() for x in str(g_str).replace('&', ',').split(',') if x.strip())
+
+def parse_cast_set(row):
+    return set(str(row[col]).strip().lower() for col in ['Star1', 'Star2', 'Star3', 'Star4'] if str(row[col]).strip())
+
 def load_data_and_train_model():
-    global df_movies, cosine_sim_matrix, all_unique_genres, all_unique_otts
+    global df_movies, cosine_sim_matrix, overview_sim_matrix, all_unique_genres, all_unique_otts
     
     if not os.path.exists(DATASET_PATH):
         raise FileNotFoundError(f"Dataset file {DATASET_PATH} not found!")
@@ -109,22 +116,16 @@ def load_data_and_train_model():
                 genre_set.add(g_clean)
     all_unique_genres = sorted(list(genre_set))
 
-    # Combine text features for Scikit-learn TF-IDF Vectorizer
-    df['combined_text'] = (
-        df['Series_Title'] + " " +
-        df['Genre'] + " " +
-        df['Media_Type'] + " " +
-        df['Overview'] + " " +
-        df['Director'] + " " +
-        df['Star1'] + " " + df['Star2']
-    )
+    # Pre-parse genre sets & cast sets for high-performance scoring
+    df['genre_set'] = df['Genre'].apply(parse_genres_set)
+    df['cast_set'] = df.apply(parse_cast_set, axis=1)
 
-    print(f"Building TF-IDF Matrix for {len(df)} titles...")
-    tfidf = TfidfVectorizer(stop_words='english', min_df=1)
-    tfidf_matrix = tfidf.fit_transform(df['combined_text'])
+    print(f"Building TF-IDF Story Matrix for {len(df)} titles...")
+    tfidf = TfidfVectorizer(stop_words='english', max_features=5000, ngram_range=(1, 2))
+    overview_matrix = tfidf.fit_transform(df['Overview'])
 
-    print("Computing Cosine Similarity Matrix...")
-    cosine_sim_matrix = linear_kernel(tfidf_matrix, tfidf_matrix)
+    print("Computing Story Cosine Similarity Matrix...")
+    overview_sim_matrix = linear_kernel(overview_matrix, overview_matrix)
 
     df_movies = df
     print("Dataset & Recommendation Engine Initialized Successfully!")
@@ -417,12 +418,56 @@ def get_recommendations(movie_id):
     if movie_id < 0 or movie_id >= len(df_movies):
         return jsonify({"error": "Movie ID invalid"}), 404
 
-    sim_scores = list(enumerate(cosine_sim_matrix[movie_id]))
-    sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
-    sim_scores = [s for s in sim_scores if s[0] != movie_id][:6]
+    target_row = df_movies.iloc[movie_id]
+    target_genres = target_row['genre_set']
+    target_director = target_row['Director'].lower()
+    target_cast = target_row['cast_set']
+    target_media = target_row['Media_Type']
+
+    scores = []
+    for idx in range(len(df_movies)):
+        if idx == movie_id:
+            continue
+
+        cand = df_movies.iloc[idx]
+        
+        # 1. Genre Match Score (Highest Weight: Jaccard & Target Overlap)
+        cand_genres = cand['genre_set']
+        if target_genres and cand_genres:
+            intersection = target_genres.intersection(cand_genres)
+            union = target_genres.union(cand_genres)
+            jaccard = len(intersection) / len(union)
+            overlap_target = len(intersection) / len(target_genres)
+            genre_score = 0.5 * jaccard + 0.5 * overlap_target
+        else:
+            genre_score = 0.0
+
+        # 2. Overview / Story Similarity (TF-IDF Cosine Similarity)
+        overview_score = float(overview_sim_matrix[movie_id, idx])
+
+        # 3. Director & Cast Similarity (Supporting Factors)
+        cand_dir = cand['Director'].lower()
+        dir_match = 1.0 if target_director and cand_dir and (target_director in cand_dir or cand_dir in target_director) else 0.0
+        cand_cast = cand['cast_set']
+        cast_intersect = len(target_cast.intersection(cand_cast)) if target_cast else 0
+        cast_score = cast_intersect / max(1, len(target_cast)) if target_cast else 0.0
+        people_score = 0.6 * dir_match + 0.4 * cast_score
+
+        # 4. Media Type Affinity (Prefer same media type, allow cross-type if highly similar)
+        media_affinity = 1.0 if target_media == cand['Media_Type'] else 0.85
+
+        # 5. Composite Final Score Calculation
+        final_score = (0.50 * genre_score + 0.35 * overview_score + 0.15 * people_score) * media_affinity
+
+        # 6. Minimum Similarity Threshold (Filter out obviously unrelated titles)
+        if final_score >= 0.12:
+            scores.append((idx, final_score))
+
+    # Rank descending by composite score
+    scores = sorted(scores, key=lambda x: x[1], reverse=True)[:6]
 
     recommendations = []
-    for idx, score in sim_scores:
+    for idx, score in scores:
         rec_row = df_movies.iloc[idx]
         recommendations.append(format_movie_item(rec_row, similarity_score=score))
 
