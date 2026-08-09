@@ -726,12 +726,21 @@
 
         // 7. GENRE MODAL
         function GenreSelectorModal({ isOpen, onClose, selectedGenre, onSelectGenre }) {
+            useEffect(() => {
+                if (isOpen) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'unset';
+                }
+                return () => { document.body.style.overflow = 'unset'; };
+            }, [isOpen]);
+
             if (!isOpen) return null;
 
             return (
-                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
-                    <div class="relative w-full max-w-lg bg-[#141622] border border-white/15 rounded-3xl p-6 md:p-8 shadow-2xl my-auto text-center space-y-6">
-                        <button onClick={onClose} class="absolute top-4 right-4 p-2 rounded-full bg-white/5 text-gray-400 hover:text-white">
+                <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
+                    <div class="relative w-full max-w-lg bg-[#141622] border border-white/15 rounded-3xl p-6 md:p-8 shadow-2xl my-auto text-center space-y-6 z-[110]">
+                        <button onClick={onClose} class="absolute top-4 right-4 p-2 rounded-full bg-white/5 text-gray-400 hover:text-white pointer-events-auto">
                             <Icon name="x" class="w-5 h-5" />
                         </button>
 
@@ -745,7 +754,7 @@
                                 <button
                                     key={g}
                                     onClick={() => { onSelectGenre(g); onClose(); }}
-                                    class={`px-5 py-2.5 rounded-2xl text-xs font-extrabold transition-all ${
+                                    class={`px-5 py-2.5 rounded-2xl text-xs font-extrabold transition-all pointer-events-auto ${
                                         selectedGenre.toUpperCase() === g.toUpperCase()
                                             ? 'bg-blue-600 text-white shadow-lg scale-105'
                                             : 'bg-white/5 text-gray-300 hover:text-white border border-white/10 hover:border-blue-500'
@@ -811,11 +820,13 @@
         }
 
         // 9. MOBILE FLOATING BOTTOM DOCK
-        function MobileBottomDock({ activeTab, onNavClick }) {
+        function MobileBottomDock({ activeTab, onNavClick, isModalOpen }) {
+            if (isModalOpen) return null;
+
             const currentTab = normalizeTab(activeTab);
 
             return (
-                <div class="block md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+                <div class="block md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
                     <div class="glass-dock px-6 py-3 rounded-full shadow-2xl flex items-center gap-7">
                         {[
                             { id: 'home', icon: 'home' },
@@ -845,8 +856,19 @@
             const [recommendations, setRecommendations] = useState([]);
             const [loading, setLoading] = useState(true);
 
+            const isOpen = movieId !== null && movieId !== undefined;
+
             useEffect(() => {
-                if (movieId === null || movieId === undefined) return;
+                if (isOpen) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'unset';
+                }
+                return () => { document.body.style.overflow = 'unset'; };
+            }, [isOpen]);
+
+            useEffect(() => {
+                if (!isOpen) return;
                 setLoading(true);
 
                 fetch(`/api/movie/${movieId}`)
@@ -872,14 +894,17 @@
                     .catch(() => setRecommendations([]));
             }, [movieId]);
 
-            if (movieId === null || movieId === undefined) return null;
+            if (!isOpen) return null;
 
             const inWatch = typeof isInWatchlist === 'function' ? isInWatchlist(movie?.id) : false;
 
             return (
-                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
-                    <div class="relative w-full max-w-3xl bg-[#141622] border border-white/15 rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col my-auto text-gray-100">
-                        <button onClick={onClose} class="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/70 text-gray-300 hover:text-white border border-white/10 shadow-lg">
+                <div class="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
+                    <div class="relative w-full max-w-3xl bg-[#141622] border border-white/15 rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col my-auto text-gray-100 z-[110]">
+                        <button 
+                            onClick={onClose} 
+                            class="absolute top-4 right-4 z-40 p-2.5 rounded-full bg-black/70 text-gray-300 hover:text-white border border-white/10 shadow-lg pointer-events-auto"
+                        >
                             <Icon name="x" class="w-5 h-5" />
                         </button>
 
@@ -889,13 +914,13 @@
                                 <p class="text-sm text-gray-400">Loading details...</p>
                             </div>
                         ) : (
-                            <div class="overflow-y-auto hide-scrollbar flex-1">
-                                <div class="relative w-full h-80 bg-[#090a0f]">
+                            <div class="overflow-y-auto hide-scrollbar flex-1 pb-32">
+                                <div class="relative w-full h-72 sm:h-80 bg-[#090a0f]">
                                     <img src={movie.poster || 'https://image.tmdb.org/t/p/w1280/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'} alt={movie.title} class="w-full h-full object-cover object-top opacity-80" />
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#141622] via-[#141622]/40 to-transparent"></div>
                                 </div>
 
-                                <div class="p-6 md:p-8 -mt-16 relative z-10 space-y-6">
+                                <div class="p-6 md:p-8 -mt-16 relative z-10 space-y-6 pb-28">
                                     <div class="flex items-center gap-3 text-xs font-bold text-gray-300">
                                         <span class={`px-3 py-0.5 rounded text-[10px] font-black uppercase ${getOTTBadgeStyle(movie.primary_ott)}`}>{movie.primary_ott || 'StreamPulse'}</span>
                                         <span>{movie.year || 2023}</span>
@@ -912,19 +937,19 @@
 
                                     <div class="space-y-3 pt-2">
                                         <h3 class="font-heading font-extrabold text-xs uppercase tracking-wider text-gray-400">STREAMING OPTIONS</h3>
-                                        <div class="flex flex-wrap items-center gap-3">
+                                        <div class="flex flex-wrap items-center gap-3 relative z-20 pointer-events-auto">
                                             <a
                                                 href={movie.primary_link || 'https://www.netflix.com'}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                class="px-8 py-3.5 rounded-2xl font-black text-xs md:text-sm bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-xl flex items-center gap-2"
+                                                class="px-8 py-3.5 rounded-2xl font-black text-xs md:text-sm bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-xl flex items-center gap-2 relative z-20 pointer-events-auto hover:scale-105 transition"
                                             >
                                                 <Icon name="play" class="w-4 h-4 fill-white" />
                                                 <span>Watch on {movie.primary_ott || 'OTT Platform'}</span>
                                             </a>
                                             <button
                                                 onClick={() => onToggleWatchlist(movie)}
-                                                class={`px-6 py-3.5 rounded-2xl font-bold text-xs md:text-sm border transition ${inWatch ? 'bg-blue-600 border-blue-500 text-white' : 'glass-card text-white'}`}
+                                                class={`px-6 py-3.5 rounded-2xl font-bold text-xs md:text-sm border transition relative z-20 pointer-events-auto hover:scale-105 ${inWatch ? 'bg-blue-600 border-blue-500 text-white' : 'glass-card text-white'}`}
                                             >
                                                 <Icon name={inWatch ? "check" : "plus"} class="w-4 h-4" />
                                                 <span>{inWatch ? 'In My Space' : 'Add to My Space'}</span>
@@ -969,6 +994,15 @@
             const [error, setError] = useState('');
             const [loading, setLoading] = useState(false);
 
+            useEffect(() => {
+                if (isOpen) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'unset';
+                }
+                return () => { document.body.style.overflow = 'unset'; };
+            }, [isOpen]);
+
             if (!isOpen) return null;
 
             const handleSubmit = (e) => {
@@ -1001,9 +1035,9 @@
             };
 
             return (
-                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
-                    <div class="relative w-full max-w-sm bg-[#141622] border border-white/15 rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-8 my-auto">
-                        <button onClick={onClose} class="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/50 text-gray-300 hover:text-white">
+                <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
+                    <div class="relative w-full max-w-sm bg-[#141622] border border-white/15 rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-8 my-auto z-[110]">
+                        <button onClick={onClose} class="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/50 text-gray-300 hover:text-white pointer-events-auto">
                             <Icon name="x" class="w-5 h-5" />
                         </button>
 
@@ -1054,7 +1088,7 @@
                                 <button
                                     type="submit"
                                     disabled={loading}
-                                    class="w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-lg shadow-blue-600/40 transition mt-2 disabled:opacity-50"
+                                    class="w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-lg shadow-blue-600/40 transition mt-2 disabled:opacity-50 pointer-events-auto"
                                 >
                                     {loading ? 'Processing...' : isSignUp ? 'Create Account' : 'Sign In'}
                                 </button>
@@ -1065,7 +1099,7 @@
                                 <button
                                     type="button"
                                     onClick={() => { setIsSignUp(!isSignUp); setError(''); }}
-                                    class="text-blue-400 font-bold hover:underline"
+                                    class="text-blue-400 font-bold hover:underline pointer-events-auto"
                                 >
                                     {isSignUp ? 'Sign In' : 'Sign up now'}
                                 </button>
@@ -1089,6 +1123,20 @@
             const [selectedMovieId, setSelectedMovieId] = useState(null);
             const [showAuthModal, setShowAuthModal] = useState(false);
             const [showGenreModal, setShowGenreModal] = useState(false);
+
+            const isModalOpen = selectedMovieId !== null || showAuthModal || showGenreModal;
+
+            // Body scroll lock effect
+            useEffect(() => {
+                if (isModalOpen) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'unset';
+                }
+                return () => {
+                    document.body.style.overflow = 'unset';
+                };
+            }, [isModalOpen]);
 
             // Synchronize User
             useEffect(() => {
@@ -1446,6 +1494,7 @@
                     <MobileBottomDock 
                         activeTab={activeTab}
                         onNavClick={handleNavClick}
+                        isModalOpen={isModalOpen}
                     />
                 </div>
             );
