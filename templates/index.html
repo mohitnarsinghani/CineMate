@@ -67,16 +67,15 @@
     <script type="text/babel">
         const { useState, useEffect, useRef, useMemo } = React;
 
-        // Platform configuration for filter bar pills
         const PLATFORMS_FILTER_LIST = [
-            { id: 'all', label: 'All OTTs', color: 'bg-white/10 text-white hover:bg-white/20' },
-            { id: 'Netflix', label: 'Netflix', color: 'bg-red-600/20 text-red-400 border-red-500/40 hover:bg-red-600/30' },
-            { id: 'Amazon Prime Video', label: 'Amazon Prime', color: 'bg-blue-600/20 text-cyan-400 border-blue-500/40 hover:bg-blue-600/30' },
-            { id: 'JioHotstar', label: 'JioHotstar', color: 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40 hover:bg-indigo-600/30' },
-            { id: 'Zee5', label: 'ZEE5', color: 'bg-purple-600/20 text-purple-300 border-purple-500/40 hover:bg-purple-600/30' },
-            { id: 'Sony Liv', label: 'SonyLIV', color: 'bg-orange-600/20 text-orange-400 border-orange-500/40 hover:bg-orange-600/30' },
-            { id: 'Apple TV', label: 'Apple TV', color: 'bg-gray-700/30 text-gray-200 border-gray-500/40 hover:bg-gray-700/40' },
-            { id: 'Lionsgate Play', label: 'Lionsgate', color: 'bg-amber-600/20 text-amber-400 border-amber-500/40 hover:bg-amber-600/30' }
+            { id: 'all', label: 'All OTTs' },
+            { id: 'Netflix', label: 'Netflix' },
+            { id: 'Amazon Prime Video', label: 'Amazon Prime' },
+            { id: 'JioHotstar', label: 'JioHotstar' },
+            { id: 'Zee5', label: 'ZEE5' },
+            { id: 'Sony Liv', label: 'SonyLIV' },
+            { id: 'Apple TV', label: 'Apple TV' },
+            { id: 'Lionsgate Play', label: 'Lionsgate' }
         ];
 
         // Header Component
@@ -99,10 +98,7 @@
                 <header class="sticky top-0 z-50 bg-[#090A0F]/90 backdrop-blur-xl border-b border-white/10 px-4 md:px-8 py-3 transition-all duration-300">
                     <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
                         <div class="flex items-center gap-8">
-                            <button 
-                                onClick={onNavigateHome}
-                                class="flex items-center gap-2.5 group text-left focus:outline-none"
-                            >
+                            <button onClick={onNavigateHome} class="flex items-center gap-2.5 group text-left focus:outline-none">
                                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-pink-600 to-purple-600 flex items-center justify-center shadow-lg shadow-red-600/30 group-hover:scale-105 transition-transform duration-300">
                                     <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
                                 </div>
@@ -117,16 +113,10 @@
                             </button>
 
                             <nav class="hidden md:flex items-center gap-1 bg-[#13151D] p-1.5 rounded-xl border border-white/10">
-                                <button 
-                                    onClick={onNavigateHome}
-                                    class={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${activeTab === 'explore' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}
-                                >
+                                <button onClick={onNavigateHome} class={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${activeTab === 'explore' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}>
                                     Explore Library
                                 </button>
-                                <button 
-                                    onClick={onNavigateWatchlist}
-                                    class={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-all ${activeTab === 'watchlist' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}
-                                >
+                                <button onClick={onNavigateWatchlist} class={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 transition-all ${activeTab === 'watchlist' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}>
                                     <span>My Space</span>
                                     {watchlistCount > 0 && (
                                         <span class="px-1.5 py-0.5 text-[11px] font-bold bg-white text-red-600 rounded-full">
@@ -137,7 +127,6 @@
                             </nav>
                         </div>
 
-                        {/* Search Bar */}
                         <div class="flex-1 max-w-2xl mx-auto relative hidden sm:block">
                             <div class="relative flex items-center">
                                 <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-4 pointer-events-none"></i>
@@ -150,10 +139,7 @@
                                     class="w-full py-2.5 pl-11 pr-10 rounded-2xl bg-[#181a22] border border-white/10 text-white placeholder-gray-400 text-sm md:text-base focus:ring-2 focus:ring-red-500/30 focus:border-red-500/50 focus:outline-none transition-all"
                                 />
                                 {search ? (
-                                    <button 
-                                        onClick={() => setSearch('')}
-                                        class="absolute right-3 p-1 text-gray-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10"
-                                    >
+                                    <button onClick={() => setSearch('')} class="absolute right-3 p-1 text-gray-400 hover:text-white rounded-full bg-white/5 hover:bg-white/10">
                                         <i data-lucide="x" class="w-4 h-4"></i>
                                     </button>
                                 ) : (
@@ -164,48 +150,25 @@
                             </div>
                         </div>
 
-                        {/* Profile Avatar */}
                         <div class="flex items-center gap-3">
-                            <button 
-                                onClick={onNavigateWatchlist}
-                                class="sm:hidden relative p-2 text-gray-300 hover:text-white rounded-xl bg-[#181a22] border border-white/10"
-                            >
-                                <i data-lucide="bookmark" class="w-5 h-5"></i>
-                                {watchlistCount > 0 && (
-                                    <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[10px] font-bold flex items-center justify-center">
-                                        {watchlistCount}
-                                    </span>
-                                )}
-                            </button>
-
                             <div class="relative">
-                                <button
-                                    onClick={() => setProfileOpen(!profileOpen)}
-                                    class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#181a22] border border-white/10 hover:border-white/20 transition-all focus:outline-none"
-                                >
+                                <button onClick={() => setProfileOpen(!profileOpen)} class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#181a22] border border-white/10 hover:border-white/20 transition-all focus:outline-none">
                                     <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-red-600 flex items-center justify-center font-bold text-white text-xs border border-white/20 shadow-md">
                                         SP
                                     </div>
                                     <i data-lucide="chevron-down" class={`w-4 h-4 text-gray-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`}></i>
                                 </button>
-
                                 {profileOpen && (
-                                    <div class="absolute right-0 mt-2 w-56 rounded-2xl bg-[#13151D] border border-white/10 shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                                    <div class="absolute right-0 mt-2 w-56 rounded-2xl bg-[#13151D] border border-white/10 shadow-2xl py-2 z-50">
                                         <div class="px-4 py-2 border-b border-white/5">
                                             <p class="text-xs font-semibold text-white">StreamPulse Member</p>
                                             <p class="text-[11px] text-gray-400">AI Recommendation Engine</p>
                                         </div>
-                                        <button 
-                                            onClick={() => { onNavigateWatchlist(); setProfileOpen(false); }}
-                                            class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2"
-                                        >
+                                        <button onClick={() => { onNavigateWatchlist(); setProfileOpen(false); }} class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2">
                                             <i data-lucide="bookmark" class="w-4 h-4 text-red-500"></i>
                                             <span>My Space ({watchlistCount})</span>
                                         </button>
-                                        <button 
-                                            onClick={() => { onNavigateHome(); setProfileOpen(false); }}
-                                            class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2"
-                                        >
+                                        <button onClick={() => { onNavigateHome(); setProfileOpen(false); }} class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5 flex items-center gap-2">
                                             <i data-lucide="compass" class="w-4 h-4 text-cyan-400"></i>
                                             <span>Explore All Catalog</span>
                                         </button>
@@ -218,158 +181,83 @@
             );
         }
 
-        // OTT Filter Bar & Media Type Switcher Component
+        // Filter Bar
         function FilterSection({ selectedOtt, setSelectedOtt, mediaType, setMediaType, totalResults }) {
             return (
                 <div class="sticky top-[65px] z-40 bg-[#090A0F]/95 backdrop-blur-md border-b border-white/5 py-3 transition-all">
                     <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        
-                        {/* OTT Filter Pills */}
                         <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar py-1">
                             {PLATFORMS_FILTER_LIST.map((item) => {
-                                const isSelected = selectedOtt.lower() === item.id.lower() || (item.id === 'all' && selectedOtt === 'all');
+                                const isSelected = selectedOtt.toLowerCase() === item.id.toLowerCase();
                                 return (
                                     <button
                                         key={item.id}
                                         onClick={() => setSelectedOtt(item.id)}
-                                        class={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-300 flex items-center gap-1.5 ${
+                                        class={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-300 ${
                                             isSelected 
                                                 ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white border-transparent shadow-lg shadow-red-600/30 scale-105' 
-                                                : `bg-[#13151D] text-gray-300 border-white/10 hover:border-white/20`
+                                                : 'bg-[#13151D] text-gray-300 border-white/10 hover:border-white/20'
                                         }`}
                                     >
-                                        <span>{item.label}</span>
+                                        {item.label}
                                     </button>
                                 );
                             })}
                         </div>
 
-                        {/* Media Type Switcher Tabs */}
                         <div class="flex items-center justify-between md:justify-end gap-3 border-t md:border-t-0 border-white/5 pt-2 md:pt-0">
                             <div class="flex items-center bg-[#13151D] p-1 rounded-xl border border-white/10 text-xs font-medium">
-                                <button
-                                    onClick={() => setMediaType('all')}
-                                    class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'all' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
-                                >
-                                    All Types
-                                </button>
-                                <button
-                                    onClick={() => setMediaType('movie')}
-                                    class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'movie' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
-                                >
-                                    Movies
-                                </button>
-                                <button
-                                    onClick={() => setMediaType('tv')}
-                                    class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'tv' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
-                                >
-                                    TV / Web Series
-                                </button>
+                                <button onClick={() => setMediaType('all')} class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'all' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}>All Types</button>
+                                <button onClick={() => setMediaType('movie')} class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'movie' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}>Movies</button>
+                                <button onClick={() => setMediaType('tv')} class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'tv' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}>TV / Web Series</button>
                             </div>
-
-                            <span class="text-xs text-gray-400 hidden lg:inline-block font-mono">
-                                {totalResults} Titles Found
-                            </span>
+                            <span class="text-xs text-gray-400 hidden lg:inline-block font-mono">{totalResults} Items</span>
                         </div>
                     </div>
                 </div>
             );
         }
 
-        // Full-Width Hero Banner Component
+        // Hero Banner
         function HeroBanner({ movie, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const [imgError, setImgError] = useState(false);
-
             if (!movie) return null;
 
             return (
                 <div class="relative w-full h-[60vh] min-h-[420px] max-h-[600px] rounded-3xl overflow-hidden my-6 border border-white/10 shadow-2xl group">
-                    {/* Background Poster Image with Blur & Dark Gradient Overlay */}
                     <div class="absolute inset-0 bg-[#090A0F]">
                         {!imgError && movie.poster ? (
-                            <img 
-                                src={movie.poster} 
-                                alt={movie.title}
-                                onError={() => setImgError(true)}
-                                class="w-full h-full object-cover object-top opacity-50 filter brightness-75 group-hover:scale-105 transition-transform duration-700"
-                            />
+                            <img src={movie.poster} alt={movie.title} onError={() => setImgError(true)} class="w-full h-full object-cover object-top opacity-50 filter brightness-75 group-hover:scale-105 transition-transform duration-700" />
                         ) : (
                             <div class="w-full h-full bg-gradient-to-tr from-slate-900 via-purple-950 to-red-950 opacity-80"></div>
                         )}
                         <div class="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/70 to-transparent"></div>
                         <div class="absolute inset-0 bg-gradient-to-r from-[#090A0F] via-[#090A0F]/80 to-transparent w-full md:w-3/4"></div>
                     </div>
-
-                    {/* Hero Content Overlay */}
                     <div class="relative h-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-end pb-10 z-10">
                         <div class="max-w-2xl space-y-4">
-                            
-                            {/* Badges Row */}
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                    98% Match
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 98% Match
                                 </span>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">
-                                    {movie.media_type}
-                                </span>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">
-                                    {movie.year}
-                                </span>
-                                {movie.runtime && (
-                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">
-                                        {movie.runtime}
-                                    </span>
-                                )}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">{movie.media_type}</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">{movie.year}</span>
                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
-                                    {movie.rating} / 10
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> {movie.rating} / 10
                                 </span>
                             </div>
-
-                            {/* Title */}
-                            <h1 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight leading-none drop-shadow-lg">
-                                {movie.title}
-                            </h1>
-
-                            {/* Genres */}
-                            <p class="text-xs md:text-sm font-medium text-pink-400 tracking-wide">
-                                {movie.genre}
-                            </p>
-
-                            {/* Overview */}
-                            <p class="text-xs md:text-sm text-gray-300 line-clamp-3 leading-relaxed font-light">
-                                {movie.overview}
-                            </p>
-
-                            {/* Action Buttons: Watch on Primary OTT & Watchlist Toggle (NO Trailer Button) */}
+                            <h1 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight leading-none drop-shadow-lg">{movie.title}</h1>
+                            <p class="text-xs md:text-sm font-medium text-pink-400 tracking-wide">{movie.genre}</p>
+                            <p class="text-xs md:text-sm text-gray-300 line-clamp-3 leading-relaxed font-light">{movie.overview}</p>
                             <div class="flex flex-wrap items-center gap-4 pt-2">
-                                <a
-                                    href={movie.primary_link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class={`px-6 py-3 rounded-2xl font-bold text-sm md:text-base flex items-center gap-2 shadow-xl transition-all duration-300 bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-red-600 to-pink-600'} text-white hover:scale-105`}
-                                >
-                                    <i data-lucide="external-link" class="w-5 h-5"></i>
-                                    <span>Watch on {movie.primary_ott}</span>
+                                <a href={movie.primary_link} target="_blank" rel="noopener noreferrer" class={`px-6 py-3 rounded-2xl font-bold text-sm md:text-base flex items-center gap-2 shadow-xl transition-all duration-300 bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-red-600 to-pink-600'} text-white hover:scale-105`}>
+                                    <i data-lucide="external-link" class="w-5 h-5"></i> Watch on {movie.primary_ott}
                                 </a>
-
-                                <button
-                                    onClick={() => onToggleWatchlist(movie)}
-                                    class={`px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all duration-300 border backdrop-blur-md ${
-                                        isInWatchlist 
-                                            ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-300' 
-                                            : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
-                                    }`}
-                                >
+                                <button onClick={() => onToggleWatchlist(movie)} class={`px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all border backdrop-blur-md ${isInWatchlist ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-300' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}>
                                     <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-5 h-5"></i>
                                     <span>{isInWatchlist ? '✓ In Watchlist' : '+ Watchlist'}</span>
                                 </button>
-
-                                <button
-                                    onClick={() => onSelectMovie(movie.id)}
-                                    class="px-5 py-3 rounded-2xl font-semibold text-sm bg-[#13151D] hover:bg-[#181a22] border border-white/10 text-gray-300 hover:text-white transition-all"
-                                >
+                                <button onClick={() => onSelectMovie(movie.id)} class="px-5 py-3 rounded-2xl font-semibold text-sm bg-[#13151D] hover:bg-[#181a22] border border-white/10 text-gray-300 hover:text-white transition-all">
                                     More Details
                                 </button>
                             </div>
@@ -379,7 +267,149 @@
             );
         }
 
-        // App Wrapper Placeholder
+        // Movie Poster Card Component with Image Fallback & Primary OTT Badge
+        function MovieCard({ movie, onSelectMovie, onToggleWatchlist, isInWatchlist, rank }) {
+            const [imgError, setImgError] = useState(false);
+
+            return (
+                <div 
+                    onClick={() => onSelectMovie(movie.id)}
+                    class="group relative flex flex-col rounded-2xl bg-[#13151D] border border-white/10 overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-red-600/10 hover:border-white/20 hover:scale-[1.03] transition-all duration-300 cursor-pointer"
+                >
+                    {/* Poster Container (Aspect Ratio 2:3) */}
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-[#181a22]">
+                        
+                        {/* Primary OTT Badge Top Right */}
+                        <div class="absolute top-2.5 right-2.5 z-20">
+                            <span class={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider shadow-lg border backdrop-blur-md bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-gray-800 to-gray-900'} ${movie.primary_badge?.border || 'border-white/20'} ${movie.primary_badge?.text || 'text-white'}`}>
+                                {movie.primary_ott}
+                            </span>
+                        </div>
+
+                        {/* Top 10 Rank Badge (If in Top 10 Strip) */}
+                        {rank && (
+                            <div class="absolute top-2.5 left-2.5 z-20">
+                                <span class={`w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center shadow-lg border backdrop-blur-md ${
+                                    rank === 1 ? 'bg-gradient-to-tr from-amber-500 to-yellow-300 text-black border-amber-200 shadow-amber-500/50' :
+                                    rank === 2 ? 'bg-gradient-to-tr from-slate-400 to-slate-200 text-black border-slate-100 shadow-slate-400/50' :
+                                    rank === 3 ? 'bg-gradient-to-tr from-amber-700 to-amber-500 text-white border-amber-400 shadow-amber-700/50' :
+                                    'bg-black/70 text-white border-white/20'
+                                }`}>
+                                    #{rank}
+                                </span>
+                            </div>
+                        )}
+
+                        {/* Poster Image or onError Gradient Fallback Card */}
+                        {!imgError && movie.poster ? (
+                            <img 
+                                src={movie.poster} 
+                                alt={movie.title}
+                                onError={() => setImgError(true)}
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                        ) : (
+                            <div class="w-full h-full p-4 flex flex-col justify-between bg-gradient-to-b from-slate-900 via-[#181a22] to-red-950 text-center relative">
+                                <div class="w-full pt-6">
+                                    <i data-lucide="film" class="w-10 h-10 text-red-500/60 mx-auto mb-2"></i>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-pink-400">{movie.media_type}</span>
+                                </div>
+                                <div class="py-2">
+                                    <h4 class="font-heading font-extrabold text-sm md:text-base text-white line-clamp-3 leading-snug">
+                                        {movie.title}
+                                    </h4>
+                                    <p class="text-[11px] text-gray-400 mt-1">{movie.year}</p>
+                                </div>
+                                <div class="pb-2">
+                                    <span class="text-[10px] text-gray-400 font-mono line-clamp-1">{movie.genre}</span>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Hover Overlay Buttons */}
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 z-20">
+                            <div class="flex items-center gap-2 mb-2">
+                                <a
+                                    href={movie.primary_link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-red-600 to-pink-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg hover:brightness-110"
+                                >
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Watch
+                                </a>
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }}
+                                    class={`p-2 rounded-xl border backdrop-blur-md transition-all ${
+                                        isInWatchlist 
+                                            ? 'bg-emerald-600/40 border-emerald-500 text-emerald-300' 
+                                            : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+                                    }`}
+                                >
+                                    <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Rating Badge Bottom Left */}
+                        <div class="absolute bottom-2 left-2 z-20">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-black/75 text-amber-300 border border-amber-400/30 backdrop-blur-md flex items-center gap-1">
+                                <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
+                                {movie.rating}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Movie Info Footer */}
+                    <div class="p-3 flex flex-col gap-1">
+                        <h3 class="font-heading font-bold text-sm text-gray-100 line-clamp-1 group-hover:text-red-400 transition-colors">
+                            {movie.title}
+                        </h3>
+                        <div class="flex items-center justify-between text-[11px] text-gray-400">
+                            <span>{movie.year}</span>
+                            <span class="truncate max-w-[110px] text-gray-400 font-medium">{movie.genre_list?.[0] || 'Drama'}</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Top 10 Trending Section
+        function Top10Strip({ topMovies, onSelectMovie, onToggleWatchlist, watchlist }) {
+            if (!topMovies || topMovies.length === 0) return null;
+
+            return (
+                <section class="my-8 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-7 bg-gradient-to-b from-amber-400 to-red-600 rounded-full"></div>
+                        <div>
+                            <h2 class="font-heading font-extrabold text-xl md:text-2xl text-white tracking-tight flex items-center gap-2">
+                                <span>Top 10 Trending in India</span>
+                                <span class="px-2 py-0.5 text-xs font-bold bg-amber-500/20 text-amber-300 rounded-md border border-amber-500/30">
+                                    AI Ranked
+                                </span>
+                            </h2>
+                            <p class="text-xs text-gray-400">Most popular movies and series across Indian OTT streaming platforms</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-4">
+                        {topMovies.slice(0, 10).map((movie) => (
+                            <MovieCard 
+                                key={movie.id}
+                                movie={movie}
+                                rank={movie.rank}
+                                onSelectMovie={onSelectMovie}
+                                onToggleWatchlist={onToggleWatchlist}
+                                isInWatchlist={watchlist.some(m => m.id === movie.id)}
+                            />
+                        ))}
+                    </div>
+                </section>
+            );
+        }
+
+        // Main App
         function App() {
             const [search, setSearch] = useState('');
             const [activeTab, setActiveTab] = useState('explore');
@@ -387,13 +417,52 @@
             const [mediaType, setMediaType] = useState('all');
             const [watchlist, setWatchlist] = useState([]);
             const [heroMovie, setHeroMovie] = useState(null);
+            const [top10, setTop10] = useState([]);
+            const [movies, setMovies] = useState([]);
+            const [page, setPage] = useState(1);
+            const [totalPages, setTotalPages] = useState(1);
+            const [totalResults, setTotalResults] = useState(0);
 
+            // Fetch Top 10
             useEffect(() => {
-                fetch('/api/movie/0')
+                fetch('/api/top10')
                     .then(res => res.json())
-                    .then(data => setHeroMovie(data))
-                    .catch(err => console.error(err));
+                    .then(data => {
+                        setTop10(data.top_10 || []);
+                        if (data.top_10 && data.top_10.length > 0) {
+                            setHeroMovie(data.top_10[0]);
+                        }
+                    });
             }, []);
+
+            // Fetch Movies List
+            useEffect(() => {
+                const params = new URLSearchParams({
+                    ott: selectedOtt,
+                    media_type: mediaType,
+                    search: search,
+                    page: page,
+                    limit: 20
+                });
+                fetch(`/api/movies?${params.toString()}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        setMovies(data.movies || []);
+                        setTotalPages(data.pages || 1);
+                        setTotalResults(data.total || 0);
+                    });
+            }, [selectedOtt, mediaType, search, page]);
+
+            const handleToggleWatchlist = (movie) => {
+                setWatchlist(prev => {
+                    const exists = prev.some(m => m.id === movie.id);
+                    if (exists) {
+                        return prev.filter(m => m.id !== movie.id);
+                    } else {
+                        return [...prev, movie];
+                    }
+                });
+            };
 
             return (
                 <div class="flex-1 flex flex-col">
@@ -411,17 +480,74 @@
                         setSelectedOtt={setSelectedOtt}
                         mediaType={mediaType}
                         setMediaType={setMediaType}
-                        totalResults={1960}
+                        totalResults={totalResults}
                     />
-                    <main class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex-1 w-full">
-                        {heroMovie && (
+
+                    <main class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex-1 w-full space-y-8">
+                        {/* Hero Banner */}
+                        {heroMovie && !search && (
                             <HeroBanner 
                                 movie={heroMovie} 
-                                onSelectMovie={(id) => alert('Selected movie ' + id)}
-                                onToggleWatchlist={() => {}}
-                                isInWatchlist={false}
+                                onSelectMovie={(id) => alert('Movie selected: ' + id)}
+                                onToggleWatchlist={handleToggleWatchlist}
+                                isInWatchlist={watchlist.some(m => m.id === heroMovie.id)}
                             />
                         )}
+
+                        {/* Top 10 Strip */}
+                        {!search && selectedOtt === 'all' && mediaType === 'all' && (
+                            <Top10Strip 
+                                topMovies={top10}
+                                onSelectMovie={(id) => alert('Movie selected: ' + id)}
+                                onToggleWatchlist={handleToggleWatchlist}
+                                watchlist={watchlist}
+                            />
+                        )}
+
+                        {/* Filtered Movie Library Grid */}
+                        <section class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-heading font-extrabold text-xl md:text-2xl text-white tracking-tight flex items-center gap-2">
+                                    <span>{search ? `Search Results for "${search}"` : 'All Streaming Titles'}</span>
+                                    <span class="text-xs font-medium text-gray-400 font-mono">({totalResults} items)</span>
+                                </h2>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {movies.map((movie) => (
+                                    <MovieCard 
+                                        key={movie.id}
+                                        movie={movie}
+                                        onSelectMovie={(id) => alert('Movie selected: ' + id)}
+                                        onToggleWatchlist={handleToggleWatchlist}
+                                        isInWatchlist={watchlist.some(m => m.id === movie.id)}
+                                    />
+                                ))}
+                            </div>
+
+                            {/* Pagination Controls */}
+                            {totalPages > 1 && (
+                                <div class="flex items-center justify-center gap-2 pt-6">
+                                    <button 
+                                        disabled={page <= 1}
+                                        onClick={() => setPage(p => Math.max(1, p - 1))}
+                                        class="px-4 py-2 rounded-xl bg-[#13151D] border border-white/10 text-sm font-medium text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/5"
+                                    >
+                                        Previous
+                                    </button>
+                                    <span class="text-xs font-mono text-gray-400 px-3">
+                                        Page {page} of {totalPages}
+                                    </span>
+                                    <button 
+                                        disabled={page >= totalPages}
+                                        onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                        class="px-4 py-2 rounded-xl bg-[#13151D] border border-white/10 text-sm font-medium text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/5"
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                            )}
+                        </section>
                     </main>
                 </div>
             );
