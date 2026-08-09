@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StreamPulse | Multi-OTT AI Recommendation Engine</title>
     <meta name="description" content="Discover movies and web series across Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV, Apple TV with AI-powered TF-IDF recommendations.">
-    <!-- Google Fonts: Outfit & Inter -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -48,43 +48,17 @@
         h1, h2, h3, h4, h5, h6, .font-heading {
             font-family: 'Outfit', sans-serif;
         }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #090A0F;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1F2937;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #374151;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #090A0F; }
+        ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
         .glass-card {
             background: rgba(19, 21, 29, 0.75);
             backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .glass-card-hover:hover {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-        .glow-red {
-            box-shadow: 0 0 25px rgba(229, 9, 20, 0.35);
-        }
-        .glow-purple {
-            box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
-        }
-        .hide-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .hide-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen bg-[#090A0F] text-gray-100 flex flex-col antialiased">
@@ -93,7 +67,19 @@
     <script type="text/babel">
         const { useState, useEffect, useRef, useMemo } = React;
 
-        // Header Component with Search Bar and Profile Dropdown
+        // Platform configuration for filter bar pills
+        const PLATFORMS_FILTER_LIST = [
+            { id: 'all', label: 'All OTTs', color: 'bg-white/10 text-white hover:bg-white/20' },
+            { id: 'Netflix', label: 'Netflix', color: 'bg-red-600/20 text-red-400 border-red-500/40 hover:bg-red-600/30' },
+            { id: 'Amazon Prime Video', label: 'Amazon Prime', color: 'bg-blue-600/20 text-cyan-400 border-blue-500/40 hover:bg-blue-600/30' },
+            { id: 'JioHotstar', label: 'JioHotstar', color: 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40 hover:bg-indigo-600/30' },
+            { id: 'Zee5', label: 'ZEE5', color: 'bg-purple-600/20 text-purple-300 border-purple-500/40 hover:bg-purple-600/30' },
+            { id: 'Sony Liv', label: 'SonyLIV', color: 'bg-orange-600/20 text-orange-400 border-orange-500/40 hover:bg-orange-600/30' },
+            { id: 'Apple TV', label: 'Apple TV', color: 'bg-gray-700/30 text-gray-200 border-gray-500/40 hover:bg-gray-700/40' },
+            { id: 'Lionsgate Play', label: 'Lionsgate', color: 'bg-amber-600/20 text-amber-400 border-amber-500/40 hover:bg-amber-600/30' }
+        ];
+
+        // Header Component
         function Header({ search, setSearch, activeTab, setActiveTab, watchlistCount, onNavigateHome, onNavigateWatchlist }) {
             const [profileOpen, setProfileOpen] = useState(false);
             const searchInputRef = useRef(null);
@@ -112,8 +98,6 @@
             return (
                 <header class="sticky top-0 z-50 bg-[#090A0F]/90 backdrop-blur-xl border-b border-white/10 px-4 md:px-8 py-3 transition-all duration-300">
                     <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-                        
-                        {/* Left Brand Logo */}
                         <div class="flex items-center gap-8">
                             <button 
                                 onClick={onNavigateHome}
@@ -132,7 +116,6 @@
                                 </div>
                             </button>
 
-                            {/* Main Navigation Links */}
                             <nav class="hidden md:flex items-center gap-1 bg-[#13151D] p-1.5 rounded-xl border border-white/10">
                                 <button 
                                     onClick={onNavigateHome}
@@ -154,7 +137,7 @@
                             </nav>
                         </div>
 
-                        {/* Center Search Bar (Large Centered Input) */}
+                        {/* Search Bar */}
                         <div class="flex-1 max-w-2xl mx-auto relative hidden sm:block">
                             <div class="relative flex items-center">
                                 <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-4 pointer-events-none"></i>
@@ -181,7 +164,7 @@
                             </div>
                         </div>
 
-                        {/* Top-Right Profile Avatar & Dropdown */}
+                        {/* Profile Avatar */}
                         <div class="flex items-center gap-3">
                             <button 
                                 onClick={onNavigateWatchlist}
@@ -226,50 +209,191 @@
                                             <i data-lucide="compass" class="w-4 h-4 text-cyan-400"></i>
                                             <span>Explore All Catalog</span>
                                         </button>
-                                        <div class="border-t border-white/5 my-1"></div>
-                                        <button 
-                                            onClick={() => setProfileOpen(false)}
-                                            class="w-full text-left px-4 py-2 text-sm text-gray-400 hover:text-gray-200 hover:bg-white/5 flex items-center gap-2"
-                                        >
-                                            <i data-lucide="settings" class="w-4 h-4"></i>
-                                            <span>Engine Settings</span>
-                                        </button>
                                     </div>
                                 )}
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Mobile Search Input */}
-                    <div class="mt-2 sm:hidden">
-                        <div class="relative flex items-center">
-                            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none"></i>
-                            <input
-                                type="text"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search movies, web series..."
-                                class="w-full py-2 pl-9 pr-8 rounded-xl bg-[#181a22] border border-white/10 text-white placeholder-gray-400 text-sm focus:ring-2 focus:ring-red-500/30 focus:outline-none"
-                            />
-                            {search && (
-                                <button 
-                                    onClick={() => setSearch('')}
-                                    class="absolute right-2.5 p-1 text-gray-400 hover:text-white"
-                                >
-                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                </button>
-                            )}
                         </div>
                     </div>
                 </header>
             );
         }
 
-        // Main App Wrapper Placeholder
+        // OTT Filter Bar & Media Type Switcher Component
+        function FilterSection({ selectedOtt, setSelectedOtt, mediaType, setMediaType, totalResults }) {
+            return (
+                <div class="sticky top-[65px] z-40 bg-[#090A0F]/95 backdrop-blur-md border-b border-white/5 py-3 transition-all">
+                    <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        
+                        {/* OTT Filter Pills */}
+                        <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar py-1">
+                            {PLATFORMS_FILTER_LIST.map((item) => {
+                                const isSelected = selectedOtt.lower() === item.id.lower() || (item.id === 'all' && selectedOtt === 'all');
+                                return (
+                                    <button
+                                        key={item.id}
+                                        onClick={() => setSelectedOtt(item.id)}
+                                        class={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-300 flex items-center gap-1.5 ${
+                                            isSelected 
+                                                ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white border-transparent shadow-lg shadow-red-600/30 scale-105' 
+                                                : `bg-[#13151D] text-gray-300 border-white/10 hover:border-white/20`
+                                        }`}
+                                    >
+                                        <span>{item.label}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Media Type Switcher Tabs */}
+                        <div class="flex items-center justify-between md:justify-end gap-3 border-t md:border-t-0 border-white/5 pt-2 md:pt-0">
+                            <div class="flex items-center bg-[#13151D] p-1 rounded-xl border border-white/10 text-xs font-medium">
+                                <button
+                                    onClick={() => setMediaType('all')}
+                                    class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'all' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                                >
+                                    All Types
+                                </button>
+                                <button
+                                    onClick={() => setMediaType('movie')}
+                                    class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'movie' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                                >
+                                    Movies
+                                </button>
+                                <button
+                                    onClick={() => setMediaType('tv')}
+                                    class={`px-3 py-1 rounded-lg transition-all ${mediaType === 'tv' ? 'bg-white/10 text-white shadow' : 'text-gray-400 hover:text-gray-200'}`}
+                                >
+                                    TV / Web Series
+                                </button>
+                            </div>
+
+                            <span class="text-xs text-gray-400 hidden lg:inline-block font-mono">
+                                {totalResults} Titles Found
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Full-Width Hero Banner Component
+        function HeroBanner({ movie, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+            const [imgError, setImgError] = useState(false);
+
+            if (!movie) return null;
+
+            return (
+                <div class="relative w-full h-[60vh] min-h-[420px] max-h-[600px] rounded-3xl overflow-hidden my-6 border border-white/10 shadow-2xl group">
+                    {/* Background Poster Image with Blur & Dark Gradient Overlay */}
+                    <div class="absolute inset-0 bg-[#090A0F]">
+                        {!imgError && movie.poster ? (
+                            <img 
+                                src={movie.poster} 
+                                alt={movie.title}
+                                onError={() => setImgError(true)}
+                                class="w-full h-full object-cover object-top opacity-50 filter brightness-75 group-hover:scale-105 transition-transform duration-700"
+                            />
+                        ) : (
+                            <div class="w-full h-full bg-gradient-to-tr from-slate-900 via-purple-950 to-red-950 opacity-80"></div>
+                        )}
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/70 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#090A0F] via-[#090A0F]/80 to-transparent w-full md:w-3/4"></div>
+                    </div>
+
+                    {/* Hero Content Overlay */}
+                    <div class="relative h-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-end pb-10 z-10">
+                        <div class="max-w-2xl space-y-4">
+                            
+                            {/* Badges Row */}
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    98% Match
+                                </span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">
+                                    {movie.media_type}
+                                </span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">
+                                    {movie.year}
+                                </span>
+                                {movie.runtime && (
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200 backdrop-blur-md border border-white/10">
+                                        {movie.runtime}
+                                    </span>
+                                )}
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                    {movie.rating} / 10
+                                </span>
+                            </div>
+
+                            {/* Title */}
+                            <h1 class="text-3xl md:text-5xl font-black font-heading text-white tracking-tight leading-none drop-shadow-lg">
+                                {movie.title}
+                            </h1>
+
+                            {/* Genres */}
+                            <p class="text-xs md:text-sm font-medium text-pink-400 tracking-wide">
+                                {movie.genre}
+                            </p>
+
+                            {/* Overview */}
+                            <p class="text-xs md:text-sm text-gray-300 line-clamp-3 leading-relaxed font-light">
+                                {movie.overview}
+                            </p>
+
+                            {/* Action Buttons: Watch on Primary OTT & Watchlist Toggle (NO Trailer Button) */}
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <a
+                                    href={movie.primary_link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class={`px-6 py-3 rounded-2xl font-bold text-sm md:text-base flex items-center gap-2 shadow-xl transition-all duration-300 bg-gradient-to-r ${movie.primary_badge?.bg_gradient || 'from-red-600 to-pink-600'} text-white hover:scale-105`}
+                                >
+                                    <i data-lucide="external-link" class="w-5 h-5"></i>
+                                    <span>Watch on {movie.primary_ott}</span>
+                                </a>
+
+                                <button
+                                    onClick={() => onToggleWatchlist(movie)}
+                                    class={`px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all duration-300 border backdrop-blur-md ${
+                                        isInWatchlist 
+                                            ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-300' 
+                                            : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+                                    }`}
+                                >
+                                    <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-5 h-5"></i>
+                                    <span>{isInWatchlist ? '✓ In Watchlist' : '+ Watchlist'}</span>
+                                </button>
+
+                                <button
+                                    onClick={() => onSelectMovie(movie.id)}
+                                    class="px-5 py-3 rounded-2xl font-semibold text-sm bg-[#13151D] hover:bg-[#181a22] border border-white/10 text-gray-300 hover:text-white transition-all"
+                                >
+                                    More Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // App Wrapper Placeholder
         function App() {
             const [search, setSearch] = useState('');
             const [activeTab, setActiveTab] = useState('explore');
+            const [selectedOtt, setSelectedOtt] = useState('all');
+            const [mediaType, setMediaType] = useState('all');
             const [watchlist, setWatchlist] = useState([]);
+            const [heroMovie, setHeroMovie] = useState(null);
+
+            useEffect(() => {
+                fetch('/api/movie/0')
+                    .then(res => res.json())
+                    .then(data => setHeroMovie(data))
+                    .catch(err => console.error(err));
+            }, []);
 
             return (
                 <div class="flex-1 flex flex-col">
@@ -282,10 +406,22 @@
                         onNavigateHome={() => setActiveTab('explore')}
                         onNavigateWatchlist={() => setActiveTab('watchlist')}
                     />
-                    <main class="max-w-7xl mx-auto px-4 md:px-8 py-6 flex-1 w-full">
-                        <div class="p-8 text-center text-gray-400">
-                            Initializing StreamPulse Header & Navigation...
-                        </div>
+                    <FilterSection 
+                        selectedOtt={selectedOtt}
+                        setSelectedOtt={setSelectedOtt}
+                        mediaType={mediaType}
+                        setMediaType={setMediaType}
+                        totalResults={1960}
+                    />
+                    <main class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex-1 w-full">
+                        {heroMovie && (
+                            <HeroBanner 
+                                movie={heroMovie} 
+                                onSelectMovie={(id) => alert('Selected movie ' + id)}
+                                onToggleWatchlist={() => {}}
+                                isInWatchlist={false}
+                            />
+                        )}
                     </main>
                 </div>
             );
