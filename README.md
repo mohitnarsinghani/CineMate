@@ -1,6 +1,6 @@
 # StreamPulse - Multi-OTT AI Recommendation Engine 🚀
 
-A full-stack, AI-powered Multi-OTT Streaming Recommendation web application built using **Python Flask**, **Scikit-learn TF-IDF Vectorizer**, and a modern **React + Tailwind CSS** glassmorphism frontend inspired by **JioHotstar** and **Amazon Prime Video**.
+A full-stack, AI-powered Multi-OTT Streaming Recommendation web application built using **Python Flask**, **Scikit-learn TF-IDF Vectorizer**, **SQLite Auth & Watchlist**, and a modern **React + Tailwind CSS** glassmorphic frontend inspired by **JioHotstar** and **Amazon Prime Video**.
 
 ---
 
@@ -20,31 +20,44 @@ A full-stack, AI-powered Multi-OTT Streaming Recommendation web application buil
   - **SonyLIV** $\rightarrow$ `https://www.sonyliv.com`
   - **Apple TV** $\rightarrow$ `https://tv.apple.com`
   - **Lionsgate Play** $\rightarrow$ `https://lionsgateplay.com`
-  - **Fallback**: Search redirect for other platforms.
-- **"STREAM ON" Section**: Branded action buttons opening official links in a new tab (`target="_blank" rel="noopener noreferrer"`).
+- **"WATCH ON OTT" Section**: Branded action buttons opening official links in a new tab (`target="_blank" rel="noopener noreferrer"`).
 
-### 3. 🎨 High-Contrast JioHotstar + Amazon Prime Dark Theme
-- **Glassmorphism Panels**: Deep dark background (`#090A0F`), smooth glass panels (`#13151D`), subtle borders (`border-white/10`), and glowing brand accents.
-- **Centered Search Bar**: Large centered input bar (`max-w-3xl`) with keyboard shortcuts (`/` key focus), instant live query filtering across title, overview, cast, and director.
-- **Sticky OTT Filter Bar**: Horizontal pill filters for `Netflix`, `Amazon Prime Video`, `JioHotstar`, `ZEE5`, `SonyLIV`, `Apple TV`, etc.
-- **Media Type Switcher**: Tab switcher for `All Types`, `Movies`, and `TV / Web Series`.
-- **Hero Banner**: Full-width cinematic header (`h-[60vh]`) with left dark gradient overlay, match score badge, overview, primary watch CTA button, and watchlist toggle.
+### 3. 📱 Crash-Proof Navigation & Mobile Detail Modal UX
+- **State Routing & Tab Normalization**: Standardized view routing (`home`, `search`, `movies`, `tv`, `watchlist`) with seamless state handling and fallback content grid rendering.
+- **Mobile Bottom Dock Collision Fix**: Automatically hides the floating bottom navigation bar when any detail modal or overlay is active (`isModalOpen === true`) and sets modal backdrop z-index to `z-[100]`.
+- **Body Scroll Locking**: Prevents background body scrolling on modal open (`document.body.style.overflow = 'hidden'`) and restores scrolling upon modal close.
+- **Mobile Touch Targets & Modal Padding**: Added generous bottom padding (`pb-32`) and `pointer-events-auto` to modal action buttons for effortless scrolling and instant tap responsiveness on mobile screens.
 
-### 4. 🎴 Movie Cards & Top 10 Strip
-- **2:3 Poster Cards**: Vertical poster cards with primary OTT corner badges, rating badges, scale-on-hover effects.
-- **Image Fallback Handler**: Robust `onError` event handler on `<img />` tags to render a sleek dark gradient fallback card with title text if poster links fail to load.
-- **Top 10 Trending Section**: Numbered badges (#1 to #10 in Gold, Silver, Bronze) highlighting top Indian titles.
+### 4. 🔒 SQLite Authentication & Persistent Watchlist ("My Space")
+- **User Accounts & Auth**: Integrated SQLite database (`users.db`) with Werkzeug password hashing (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`).
+- **Cross-Device Watchlist Sync**: User-specific watchlist table in SQLite database synced with LocalStorage fallback for non-authenticated guests.
+- **Styled Empty State**: Displays clear empty state card in My Space: `"Your Watchlist is empty. Explore movies to add them here!"`.
 
-### 5. 🔖 Persistent Watchlist ("My Space")
-- **LocalStorage Sync**: Persistent state saving saved watchlist items locally in browser.
-- **Dedicated Screen**: Responsive grid of saved titles in "My Space".
+---
+
+## 🛠️ Recent Technical Fixes & Enhancements
+
+1. **State Routing & Blank Screen Prevention**:
+   - Normalized active view states (`home`, `search`, `movies`, `tv`, `watchlist`).
+   - Added content fallback grids so the main view never renders `null` or an empty div.
+   - Wrapped React main workspace in a custom `ErrorBoundary` component to capture component failures gracefully.
+
+2. **Safe React Icon Component**:
+   - Replaced global Lucide CDN DOM-mutating `createIcons()` with an encapsulated React `<Icon>` component utilizing inline SVG vector paths.
+   - Eliminates DOM reconciliation conflicts (`NotFoundError`) when switching tabs.
+
+3. **Mobile Detail Modal & Z-Index Layering**:
+   - Implemented `z-[100]` overlay z-index hierarchy covering sidebar and bottom dock.
+   - Added `isModalOpen` prop to `<MobileBottomDock>` to unmount floating dock on modal open.
+   - Enabled background scroll lock and added `pb-32` scroll padding inside the modal container.
 
 ---
 
 ## 🛠️ Architecture & Tech Stack
 
-- **Backend**: Python 3.x, Flask, Flask-CORS, Pandas, Scikit-learn, NumPy.
-- **Frontend**: React 18, Tailwind CSS, Lucide Icons, Google Fonts (Outfit & Inter), Babel Standalone.
+- **Backend**: Python 3.x, Flask, Flask-CORS, SQLite3, Pandas, Scikit-learn, NumPy, Werkzeug Security.
+- **Frontend**: React 18, Tailwind CSS, Inline Vector Icons, Google Fonts (Outfit & Inter), Babel Standalone.
+- **Database**: SQLite3 (`users.db` for users & user_watchlist).
 - **Dataset**: `combined_movies_tv_india_ott_5k.csv` (1,960 clean titles across Indian streaming platforms).
 
 ---
@@ -60,6 +73,11 @@ A full-stack, AI-powered Multi-OTT Streaming Recommendation web application buil
 | `GET /api/top10` | `GET` | Returns Top 10 trending items ranked by IMDb rating & vote count |
 | `GET /api/genres` | `GET` | Returns list of unique genres and top titles per genre |
 | `GET /api/stats` | `GET` | Returns catalog metrics (movies count, TV series count, platform count) |
+| `POST /api/auth/register` | `POST` | Registers a new user account with hashed password |
+| `POST /api/auth/login` | `POST` | Authenticates user credentials and returns session profile |
+| `GET /api/auth/me` | `GET` | Fetches authenticated user profile by `user_id` |
+| `GET /api/watchlist` | `GET` | Fetches saved watchlist items for a specific `user_id` |
+| `POST /api/watchlist/toggle` | `POST` | Toggles (adds/removes) a movie in user's SQLite watchlist |
 
 ---
 
@@ -87,14 +105,15 @@ Navigate to `http://127.0.0.1:5000` or `http://localhost:5000` to launch **Strea
 
 ```
 movies_Recommendation/
-├── app.py                          # Flask Server, REST API & TF-IDF Cosine Similarity Model
+├── app.py                          # Flask Server, REST API, SQLite DB & TF-IDF Cosine Model
 ├── ott_utils.py                    # OTT Platform Semicolon Parsing & Direct URL Mapping
 ├── combined_movies_tv_india_ott_5k.csv # Dataset (1960 Indian Movies & Web Series)
+├── users.db                        # SQLite Auth & Watchlist Database
 ├── templates/
 │   └── index.html                  # React 18 + Tailwind Glassmorphism UI
 ├── requirements.txt                # Python Dependencies
 ├── .gitignore                      # Git Ignore Rules
-└── README.md                       # Project Documentation
+└── README.md                       # Comprehensive Project Documentation
 ```
 
 ---
