@@ -15,8 +15,8 @@ app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)
 
 # Global variables for dataset and recommendation model
-DATASET_PATH = 'combined_movies_tv_india_ott_5k.csv'
-DB_PATH = 'users.db'
+DATASET_PATH = os.path.join(os.path.dirname(__file__), 'combined_movies_tv_india_ott_5k.csv')
+DB_PATH = '/tmp/users.db' if os.environ.get('VERCEL') else os.path.join(os.path.dirname(__file__), 'users.db')
 
 df_movies = None
 cosine_sim_matrix = None
@@ -505,6 +505,12 @@ def get_genres():
         "collections": genre_collections
     })
 
+# Auto-initialize model on module load for Vercel / WSGI serverless execution
+if df_movies is None:
+    try:
+        load_data_and_train_model()
+    except Exception as e:
+        print(f"Error initializing CineMate engine: {e}")
+
 if __name__ == '__main__':
-    load_data_and_train_model()
     app.run(host='0.0.0.0', port=5000, debug=True)
