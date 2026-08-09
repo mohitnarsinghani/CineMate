@@ -208,7 +208,7 @@ def register_user():
     cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
     if cursor.fetchone():
         conn.close()
-        return jsonify({"error": "Account with this email already exists"}), 400
+        return jsonify({"error": "Account with this email already exists. Please Sign In instead!"}), 400
 
     # Hash password and insert
     pwd_hash = generate_password_hash(password)
@@ -237,8 +237,11 @@ def login_user():
     user_row = cursor.fetchone()
     conn.close()
 
-    if not user_row or not check_password_hash(user_row['password_hash'], password):
-        return jsonify({"error": "Invalid email or password"}), 401
+    if not user_row:
+        return jsonify({"error": "No account found with this email. Please Sign Up first!"}), 404
+
+    if not check_password_hash(user_row['password_hash'], password):
+        return jsonify({"error": "Incorrect password. Please try again!"}), 401
 
     user_data = {
         "id": user_row['id'],

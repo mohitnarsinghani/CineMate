@@ -220,7 +220,11 @@
             'chevron-left': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
             'chevron-right': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
             filter: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
-            'log-out': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+            'log-out': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+            mail: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+            eye: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+            'eye-off': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
+            lock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
         };
 
         // Safe Icon Component
@@ -420,7 +424,7 @@
         }
 
         // 2. LIVE HERO SLIDER
-        function CineMateHeroSlider({ slides, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+        function CineMateHeroSlider({ slides, onSelectMovie, onToggleWatchlist, isInWatchlist, onWatchNow }) {
             const heroList = Array.isArray(slides) && slides.length > 0 ? slides.slice(0, 5) : DEFAULT_HERO_SLIDES;
             const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -474,19 +478,17 @@
                             </p>
 
                             <div class="flex items-center gap-3 pt-2">
-                                <a
-                                    href={currentMovie.primary_link || 'https://www.netflix.com'}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="px-8 py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-xl hover:scale-105 transition-all flex items-center gap-2.5"
+                                <button
+                                    onClick={() => onWatchNow(currentMovie.primary_link || 'https://www.netflix.com')}
+                                    class="px-8 py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-xl hover:scale-105 transition-all flex items-center gap-2.5 pointer-events-auto"
                                 >
                                     <Icon name="play" class="w-5 h-5 fill-white" />
                                     <span>Watch Now</span>
-                                </a>
+                                </button>
 
                                 <button
                                     onClick={() => onToggleWatchlist(currentMovie)}
-                                    class={`p-3.5 rounded-2xl font-bold text-sm border transition-all ${
+                                    class={`p-3.5 rounded-2xl font-bold text-sm border transition-all pointer-events-auto ${
                                         inWatch
                                             ? 'bg-[#E0115F] border-[#FF0055] text-white'
                                             : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
@@ -497,7 +499,7 @@
 
                                 <button
                                     onClick={() => onSelectMovie(currentMovie.id)}
-                                    class="p-3.5 rounded-2xl font-bold text-sm glass-card text-white hover:bg-white/20 transition"
+                                    class="p-3.5 rounded-2xl font-bold text-sm glass-card text-white hover:bg-white/20 transition pointer-events-auto"
                                 >
                                     <Icon name="info" class="w-5 h-5" />
                                 </button>
@@ -523,7 +525,7 @@
         }
 
         // 3. HOVER POSTER CARD COMPONENT
-        function HoverPosterCard({ movie, onSelectMovie, onToggleWatchlist, inWatchlist, topRank }) {
+        function HoverPosterCard({ movie, onSelectMovie, onToggleWatchlist, inWatchlist, topRank, onWatchNow }) {
             const [isHovered, setIsHovered] = useState(false);
 
             if (!movie) return null;
@@ -580,20 +582,17 @@
 
                             <div class="p-4 space-y-3">
                                 <div class="flex items-center gap-2">
-                                    <a
-                                        href={movie.primary_link || 'https://www.netflix.com'}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        class="flex-1 py-2 px-4 rounded-xl bg-gradient-to-r from-[#FF0055] to-[#7A00FF] hover:opacity-90 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition"
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onWatchNow(movie.primary_link || 'https://www.netflix.com'); }}
+                                        class="flex-1 py-2 px-4 rounded-xl bg-gradient-to-r from-[#FF0055] to-[#7A00FF] hover:opacity-90 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg transition pointer-events-auto"
                                     >
                                         <Icon name="play" class="w-3.5 h-3.5 fill-white" />
                                         <span>Watch Now</span>
-                                    </a>
+                                    </button>
 
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }}
-                                        class={`p-2 rounded-xl border transition ${inWatchlist ? 'bg-[#E0115F] border-[#FF0055] text-white' : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'}`}
+                                        class={`p-2 rounded-xl border transition pointer-events-auto ${inWatchlist ? 'bg-[#E0115F] border-[#FF0055] text-white' : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'}`}
                                         title="Watchlist"
                                     >
                                         <Icon name={inWatchlist ? "check" : "plus"} class="w-4 h-4" />
@@ -621,7 +620,7 @@
         }
 
         // 4. VERTICAL POSTER MOVIE ROW
-        function VerticalMovieRow({ title, movies, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+        function VerticalMovieRow({ title, movies, onSelectMovie, onToggleWatchlist, isInWatchlist, onWatchNow }) {
             const rowRef = useRef(null);
 
             const scroll = (direction) => {
@@ -663,6 +662,7 @@
                                     onSelectMovie={onSelectMovie}
                                     onToggleWatchlist={onToggleWatchlist}
                                     inWatchlist={typeof isInWatchlist === 'function' ? isInWatchlist(movie.id) : false}
+                                    onWatchNow={onWatchNow}
                                 />
                             </div>
                         ))}
@@ -672,7 +672,7 @@
         }
 
         // 5. GIANT 3D NUMBERS TOP 10 ROW
-        function Top10GiantVerticalRow({ movies, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+        function Top10GiantVerticalRow({ movies, onSelectMovie, onToggleWatchlist, isInWatchlist, onWatchNow }) {
             const scrollRef = useRef(null);
 
             const displayMovies = Array.isArray(movies) && movies.length > 0 ? movies : DEFAULT_HERO_SLIDES;
@@ -701,6 +701,7 @@
                                         onToggleWatchlist={onToggleWatchlist}
                                         inWatchlist={typeof isInWatchlist === 'function' ? isInWatchlist(movie.id) : false}
                                         topRank={index + 1}
+                                        onWatchNow={onWatchNow}
                                     />
                                 </div>
                             </div>
@@ -710,8 +711,268 @@
             );
         }
 
-        // 6. SEARCH & EXPLORE SCREEN (GLASSMORPHIC INPUT + AUTO-FILLED GRID)
-        function SearchExploreScreen({ search, setSearch, catalogMovies, top10Movies, loading, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+        // 6. GUEST LOCK BANNER COMPONENT
+        function GuestLockBanner({ onOpenAuth }) {
+            return (
+                <div class="glass-card rounded-3xl p-8 md:p-12 border border-[#FF0055]/30 text-center space-y-5 shadow-2xl relative overflow-hidden my-8 max-w-5xl mx-auto">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#FF0055]/10 via-[#7A00FF]/10 to-transparent pointer-events-none"></div>
+                    
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF0055] to-[#7A00FF] flex items-center justify-center mx-auto text-white shadow-xl shadow-pink-600/40">
+                        <Icon name="lock" class="w-7 h-7" />
+                    </div>
+
+                    <div class="max-w-xl mx-auto space-y-2 relative z-10">
+                        <h3 class="font-heading font-black text-2xl md:text-3xl text-white">
+                            🔒 Want more personalized recommendations?
+                        </h3>
+                        <p class="text-xs md:text-sm text-gray-300 font-light leading-relaxed">
+                            Sign in to CineMate to unlock 1000+ movies, streaming availability across 7+ OTTs, and your personal Watchlist.
+                        </p>
+                    </div>
+
+                    <div class="pt-2 relative z-10">
+                        <button
+                            onClick={onOpenAuth}
+                            class="px-8 py-4 rounded-2xl font-black text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-2xl hover:scale-105 transition duration-300 inline-flex items-center gap-2 pointer-events-auto"
+                        >
+                            <Icon name="user" class="w-5 h-5" />
+                            <span>Sign In to Unlock Everything</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // 7. SIGN IN REQUIRED POPUP MODAL
+        function SignInRequiredModal({ isOpen, onClose, onOpenAuth }) {
+            useEffect(() => {
+                if (isOpen) document.body.style.overflow = 'hidden';
+                else document.body.style.overflow = 'unset';
+                return () => { document.body.style.overflow = 'unset'; };
+            }, [isOpen]);
+
+            if (!isOpen) return null;
+
+            return (
+                <div class="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
+                    <div class="relative w-full max-w-md bg-[#141622] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto text-center space-y-5 z-[170]">
+                        <button onClick={onClose} class="absolute top-4 right-4 p-2 rounded-full bg-white/5 text-gray-400 hover:text-white pointer-events-auto">
+                            <Icon name="x" class="w-5 h-5" />
+                        </button>
+
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#FF0055] via-[#E0115F] to-[#7A00FF] flex items-center justify-center mx-auto text-white shadow-xl shadow-pink-600/30">
+                            <Icon name="lock" class="w-8 h-8" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <h3 class="font-heading font-black text-2xl text-white">Sign In Required 🍿</h3>
+                            <p class="text-xs md:text-sm text-gray-300 font-light leading-relaxed">
+                                You need to sign in to your CineMate account to add items to your Watchlist or launch direct OTT streams.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-3 pt-2">
+                            <button
+                                onClick={() => { onClose(); onOpenAuth(); }}
+                                class="flex-1 py-3.5 rounded-xl font-extrabold text-xs md:text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] text-white hover:opacity-90 shadow-xl transition pointer-events-auto"
+                            >
+                                Sign In / Register
+                            </button>
+                            <button
+                                onClick={onClose}
+                                class="py-3.5 px-5 rounded-xl font-bold text-xs md:text-sm bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition pointer-events-auto"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 8. FIRST-TIME LANDING AUTH WALL OVERLAY
+        function CineMateAuthWallOverlay({ isOpen, onAuthSuccess, onContinueGuest }) {
+            const [isSignUp, setIsSignUp] = useState(false);
+            const [name, setName] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [showPassword, setShowPassword] = useState(false);
+            const [rememberMe, setRememberMe] = useState(true);
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                if (isOpen) document.body.style.overflow = 'hidden';
+                else document.body.style.overflow = 'unset';
+                return () => { document.body.style.overflow = 'unset'; };
+            }, [isOpen]);
+
+            if (!isOpen) return null;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                const endpoint = isSignUp ? '/api/auth/register' : '/api/auth/login';
+                const payload = isSignUp ? { name, email, password } : { email, password };
+
+                fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                .then(({ status, body }) => {
+                    setLoading(false);
+                    if (status >= 400) {
+                        setError(body.error || 'Authentication failed');
+                    } else {
+                        onAuthSuccess(body.user);
+                    }
+                })
+                .catch(() => {
+                    setLoading(false);
+                    setError('Server error. Please try again.');
+                });
+            };
+
+            const posters = [
+                "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+                "https://image.tmdb.org/t/p/w500/t6HIw22vEpUZViewj1wT2aC0r92.jpg",
+                "https://image.tmdb.org/t/p/w500/56v2KjBlU4XaOv9rVYEQypROD7P.jpg",
+                "https://image.tmdb.org/t/p/w500/udDclSubHAVGhE7gR8iG3e2oqvC.jpg",
+                "https://image.tmdb.org/t/p/w500/r2L12nE3fl9cBh0Rzd8Y289aR.jpg",
+                "https://image.tmdb.org/t/p/w500/hZkgoQY85wUODqvj4v0bN2zL.jpg",
+                "https://image.tmdb.org/t/p/w500/vE8oBv4eD3bC8hW2A9u01p9A.jpg",
+                "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg"
+            ];
+
+            return (
+                <div class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl overflow-y-auto">
+                    {/* Poster Collage Background */}
+                    <div class="absolute inset-0 grid grid-cols-4 md:grid-cols-6 gap-2 opacity-15 filter blur-sm scale-110 pointer-events-none">
+                        {posters.concat(posters).map((p, i) => (
+                            <img key={i} src={p} alt="backdrop" class="w-full h-48 object-cover rounded-lg" />
+                        ))}
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#090a0f] via-[#090a0f]/80 to-[#090a0f]/90"></div>
+
+                    <div class="relative w-full max-w-md bg-[#141622] border border-white/15 rounded-3xl shadow-2xl p-6 sm:p-8 my-auto z-10 space-y-6">
+                        <div class="text-center space-y-2">
+                            <CineMateLogo className="w-16 h-16 mx-auto drop-shadow-2xl mb-1" />
+                            <h1 class="font-heading font-black text-2xl sm:text-3xl text-white tracking-tight">
+                                Unlock Unlimited AI-Powered OTT Recommendations
+                            </h1>
+                            <p class="text-xs text-gray-400">Explore movies & shows across Netflix, Prime Video, JioHotstar</p>
+                        </div>
+
+                        {/* Tab Switcher */}
+                        <div class="flex items-center p-1 bg-white/5 rounded-2xl border border-white/10">
+                            <button
+                                type="button"
+                                onClick={() => { setIsSignUp(false); setError(''); }}
+                                class={`flex-1 py-2.5 rounded-xl font-extrabold text-xs transition pointer-events-auto ${!isSignUp ? 'bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                            >
+                                Sign In
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => { setIsSignUp(true); setError(''); }}
+                                class={`flex-1 py-2.5 rounded-xl font-extrabold text-xs transition pointer-events-auto ${isSignUp ? 'bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                            >
+                                Create Account
+                            </button>
+                        </div>
+
+                        {error && (
+                            <div class="p-3.5 rounded-xl bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-semibold text-center">
+                                {error}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSubmit} class="space-y-4">
+                            {isSignUp && (
+                                <div class="relative">
+                                    <Icon name="user" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="text"
+                                        required
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        placeholder="Full Name"
+                                        class="w-full py-3.5 pl-11 pr-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
+                                    />
+                                </div>
+                            )}
+
+                            <div class="relative">
+                                <Icon name="mail" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="email"
+                                    required
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="Email Address"
+                                    class="w-full py-3.5 pl-11 pr-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
+                                />
+                            </div>
+
+                            <div class="relative">
+                                <Icon name="lock" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Password"
+                                    class="w-full py-3.5 pl-11 pr-11 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white pointer-events-auto"
+                                >
+                                    <Icon name={showPassword ? "eye-off" : "eye"} class="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs text-gray-400 px-1">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={rememberMe}
+                                        onChange={(e) => setRememberMe(e.target.checked)}
+                                        class="rounded bg-white/10 border-white/20 text-[#FF0055] focus:ring-0"
+                                    />
+                                    <span>Remember me</span>
+                                </label>
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                class="w-full py-4 rounded-xl font-black text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-xl shadow-pink-600/40 transition pointer-events-auto disabled:opacity-50"
+                            >
+                                {loading ? 'Processing...' : isSignUp ? 'Create CineMate Account' : 'Sign In to CineMate'}
+                            </button>
+                        </form>
+
+                        <div class="border-t border-white/10 pt-4 text-center">
+                            <button
+                                onClick={onContinueGuest}
+                                class="text-xs text-gray-400 hover:text-white font-semibold underline underline-offset-4 transition pointer-events-auto"
+                            >
+                                Continue as Guest (Limited Teaser Mode) →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 9. SEARCH & EXPLORE SCREEN
+        function SearchExploreScreen({ search, setSearch, catalogMovies, top10Movies, loading, onSelectMovie, onToggleWatchlist, isInWatchlist, isGuest, onOpenAuth, onWatchNow }) {
             const searchInputRef = useRef(null);
 
             useEffect(() => {
@@ -720,12 +981,10 @@
                 }
             }, []);
 
-            // Fallback grid movies if catalog is fetching or empty
             const sourceMovies = Array.isArray(catalogMovies) && catalogMovies.length > 0 
                 ? catalogMovies 
                 : (Array.isArray(top10Movies) && top10Movies.length > 0 ? top10Movies : DEFAULT_HERO_SLIDES);
 
-            // Filter logic
             const filteredMovies = search.trim() === ''
                 ? sourceMovies
                 : sourceMovies.filter(m => {
@@ -737,9 +996,10 @@
                            (m.primary_ott || '').toLowerCase().includes(q);
                 });
 
+            const displayMovies = isGuest ? filteredMovies.slice(0, 10) : filteredMovies;
+
             return (
                 <div id="search-view" class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-8 animate-in fade-in duration-300 min-h-[75vh]">
-                    {/* Glassmorphic Search Bar */}
                     <div class="relative w-full">
                         <Icon name="search" class="w-6 h-6 text-pink-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
@@ -759,15 +1019,15 @@
 
                     <div class="space-y-4">
                         <h2 class="font-heading font-black text-xl md:text-2xl text-white tracking-tight">
-                            {search.trim() ? `Search Results for "${search}" (${filteredMovies.length})` : 'Explore Multi-OTT Movies & Web Series'}
+                            {search.trim() ? `Search Results for "${search}" (${displayMovies.length}${isGuest ? ' - Teaser' : ''})` : 'Explore Multi-OTT Movies & Web Series'}
                         </h2>
 
-                        {loading && filteredMovies.length === 0 ? (
+                        {loading && displayMovies.length === 0 ? (
                             <div class="p-16 text-center space-y-4 glass-card rounded-3xl">
                                 <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
                                 <p class="text-sm text-gray-400">Fetching movies for CineMate...</p>
                             </div>
-                        ) : filteredMovies.length === 0 ? (
+                        ) : displayMovies.length === 0 ? (
                             <div class="p-16 text-center space-y-3 glass-card rounded-3xl">
                                 <Icon name="search" class="w-12 h-12 text-gray-500 mx-auto" />
                                 <h3 class="font-heading font-bold text-lg text-white">No Movies Found</h3>
@@ -775,23 +1035,26 @@
                             </div>
                         ) : (
                             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                {filteredMovies.map((movie, idx) => (
+                                {displayMovies.map((movie, idx) => (
                                     <HoverPosterCard 
                                         key={movie.id || idx}
                                         movie={movie}
                                         onSelectMovie={onSelectMovie}
                                         onToggleWatchlist={onToggleWatchlist}
                                         inWatchlist={typeof isInWatchlist === 'function' ? isInWatchlist(movie.id) : false}
+                                        onWatchNow={onWatchNow}
                                     />
                                 ))}
                             </div>
                         )}
+
+                        {isGuest && <GuestLockBanner onOpenAuth={onOpenAuth} />}
                     </div>
                 </div>
             );
         }
 
-        // 7. GENRE MODAL
+        // 10. GENRE MODAL
         function GenreSelectorModal({ isOpen, onClose, selectedGenre, onSelectGenre }) {
             useEffect(() => {
                 if (isOpen) {
@@ -837,7 +1100,7 @@
             );
         }
 
-        // 8. FOOTER
+        // 11. FOOTER
         function CineMateFooter() {
             return (
                 <footer class="bg-[#090a0f] border-t border-white/10 pt-12 pb-16 px-6 md:px-16 text-gray-400 text-xs mt-16">
@@ -892,7 +1155,7 @@
             );
         }
 
-        // 9. MOBILE FLOATING BOTTOM DOCK
+        // 12. MOBILE FLOATING BOTTOM DOCK
         function MobileBottomDock({ activeTab, onNavClick, isModalOpen }) {
             if (isModalOpen) return null;
 
@@ -923,8 +1186,8 @@
             );
         }
 
-        // 10. MOVIE DETAIL MODAL
-        function MovieDetailsModal({ movieId, onClose, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
+        // 13. MOVIE DETAIL MODAL
+        function MovieDetailsModal({ movieId, onClose, onSelectMovie, onToggleWatchlist, isInWatchlist, onWatchNow }) {
             const [movie, setMovie] = useState(null);
             const [recommendations, setRecommendations] = useState([]);
             const [loading, setLoading] = useState(true);
@@ -1011,15 +1274,13 @@
                                     <div class="space-y-3 pt-2">
                                         <h3 class="font-heading font-extrabold text-xs uppercase tracking-wider text-gray-400">STREAMING OPTIONS</h3>
                                         <div class="flex flex-wrap items-center gap-3 relative z-20 pointer-events-auto">
-                                            <a
-                                                href={movie.primary_link || 'https://www.netflix.com'}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                            <button
+                                                onClick={() => onWatchNow(movie.primary_link || 'https://www.netflix.com')}
                                                 class="px-8 py-3.5 rounded-2xl font-black text-xs md:text-sm bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] hover:opacity-90 text-white shadow-xl flex items-center gap-2 relative z-20 pointer-events-auto hover:scale-105 transition"
                                             >
                                                 <Icon name="play" class="w-4 h-4 fill-white" />
                                                 <span>Watch on {movie.primary_ott || 'OTT Platform'}</span>
-                                            </a>
+                                            </button>
                                             <button
                                                 onClick={() => onToggleWatchlist(movie)}
                                                 class={`px-6 py-3.5 rounded-2xl font-bold text-xs md:text-sm border transition relative z-20 pointer-events-auto hover:scale-105 ${inWatch ? 'bg-[#E0115F] border-[#FF0055] text-white' : 'glass-card text-white'}`}
@@ -1045,6 +1306,7 @@
                                                         onSelectMovie={onSelectMovie}
                                                         onToggleWatchlist={onToggleWatchlist}
                                                         inWatchlist={typeof isInWatchlist === 'function' ? isInWatchlist(rec.id) : false}
+                                                        onWatchNow={onWatchNow}
                                                     />
                                                 ))}
                                             </div>
@@ -1058,12 +1320,13 @@
             );
         }
 
-        // 11. AUTH MODAL WITH CINEMATE LOGO
+        // 14. REGULAR AUTH MODAL
         function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             const [isSignUp, setIsSignUp] = useState(false);
             const [name, setName] = useState('');
             const [email, setEmail] = useState('');
             const [password, setPassword] = useState('');
+            const [showPassword, setShowPassword] = useState(false);
             const [error, setError] = useState('');
             const [loading, setLoading] = useState(false);
 
@@ -1131,33 +1394,49 @@
 
                             <form onSubmit={handleSubmit} class="space-y-3.5">
                                 {isSignUp && (
-                                    <input
-                                        type="text"
-                                        required
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                        placeholder="Full Name"
-                                        class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
-                                    />
+                                    <div class="relative">
+                                        <Icon name="user" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                        <input
+                                            type="text"
+                                            required
+                                            value={name}
+                                            onChange={(e) => setName(e.target.value)}
+                                            placeholder="Full Name"
+                                            class="w-full py-3.5 pl-11 pr-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
+                                        />
+                                    </div>
                                 )}
 
-                                <input
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="Email Address"
-                                    class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
-                                />
+                                <div class="relative">
+                                    <Icon name="mail" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="email"
+                                        required
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="Email Address"
+                                        class="w-full py-3.5 pl-11 pr-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
+                                    />
+                                </div>
 
-                                <input
-                                    type="password"
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="Password"
-                                    class="w-full py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
-                                />
+                                <div class="relative">
+                                    <Icon name="lock" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type={showPassword ? "text" : "password"}
+                                        required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        placeholder="Password"
+                                        class="w-full py-3.5 pl-11 pr-11 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-[#FF0055]"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white pointer-events-auto"
+                                    >
+                                        <Icon name={showPassword ? "eye-off" : "eye"} class="w-4 h-4" />
+                                    </button>
+                                </div>
 
                                 <button
                                     type="submit"
@@ -1184,7 +1463,7 @@
             );
         }
 
-        // 12. MAIN APPLICATION COMPONENT
+        // 15. MAIN APPLICATION COMPONENT
         function App() {
             const [activeTab, setActiveTab] = useState('home');
             const [search, setSearch] = useState('');
@@ -1197,8 +1476,19 @@
             const [selectedMovieId, setSelectedMovieId] = useState(null);
             const [showAuthModal, setShowAuthModal] = useState(false);
             const [showGenreModal, setShowGenreModal] = useState(false);
+            const [showSignInRequiredModal, setShowSignInRequiredModal] = useState(false);
 
-            const isModalOpen = selectedMovieId !== null || showAuthModal || showGenreModal;
+            // Auth Wall Landing state
+            const [showAuthWall, setShowAuthWall] = useState(() => {
+                try {
+                    const savedUser = localStorage.getItem('cinemate_user') || localStorage.getItem('streampulse_user');
+                    return !savedUser;
+                } catch (e) {
+                    return true;
+                }
+            });
+
+            const isModalOpen = selectedMovieId !== null || showAuthModal || showGenreModal || showSignInRequiredModal || showAuthWall;
 
             // Body scroll lock effect
             useEffect(() => {
@@ -1212,11 +1502,14 @@
                 };
             }, [isModalOpen]);
 
-            // Synchronize User (checking both cinemate_user & legacy streampulse_user)
+            // Synchronize User
             useEffect(() => {
                 try {
                     const savedUser = localStorage.getItem('cinemate_user') || localStorage.getItem('streampulse_user');
-                    if (savedUser) setUser(JSON.parse(savedUser));
+                    if (savedUser) {
+                        setUser(JSON.parse(savedUser));
+                        setShowAuthWall(false);
+                    }
                 } catch (e) {}
             }, []);
 
@@ -1228,10 +1521,7 @@
                         .then(data => setWatchlist(Array.isArray(data.watchlist) ? data.watchlist : []))
                         .catch(() => setWatchlist([]));
                 } else {
-                    try {
-                        const saved = localStorage.getItem('cinemate_watchlist') || localStorage.getItem('streampulse_watchlist');
-                        if (saved) setWatchlist(JSON.parse(saved));
-                    } catch (e) {}
+                    setWatchlist([]);
                 }
             }, [user]);
 
@@ -1252,16 +1542,42 @@
                     localStorage.removeItem('cinemate_user');
                     localStorage.removeItem('streampulse_user');
                 } catch (e) {}
-                // Fallback to local watchlist
-                try {
-                    const saved = localStorage.getItem('cinemate_watchlist') || localStorage.getItem('streampulse_watchlist');
-                    setWatchlist(saved ? JSON.parse(saved) : []);
-                } catch (e) {
-                    setWatchlist([]);
-                }
+                setWatchlist([]);
+                setShowAuthWall(true);
             };
 
-            // Fetch Main Movies & Top 10 with filter handling
+            // Intercept Watch On OTT Action for Guests
+            const handleWatchNow = (linkUrl) => {
+                if (!user) {
+                    setShowSignInRequiredModal(true);
+                    return;
+                }
+                window.open(linkUrl, '_blank', 'noopener,noreferrer');
+            };
+
+            // Toggle Watchlist Handler with Auth Interception
+            const handleToggleWatchlist = (movie) => {
+                if (!movie || movie.id === undefined) return;
+                if (!user) {
+                    setShowSignInRequiredModal(true);
+                    return;
+                }
+
+                fetch('/api/watchlist/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, movie_id: movie.id })
+                })
+                .then(res => res.json())
+                .then(data => setWatchlist(Array.isArray(data.watchlist) ? data.watchlist : []));
+            };
+
+            const isInWatchlist = (id) => {
+                if (id === undefined || id === null || !Array.isArray(watchlist)) return false;
+                return watchlist.some(m => m && m.id === id);
+            };
+
+            // Fetch Main Movies & Top 10
             useEffect(() => {
                 setLoadingCatalog(true);
                 const norm = normalizeTab(activeTab);
@@ -1296,36 +1612,10 @@
                     .catch(() => {});
             }, [activeTab, search, selectedGenre]);
 
-            const handleToggleWatchlist = (movie) => {
-                if (!movie || movie.id === undefined) return;
-                if (user && user.id) {
-                    fetch('/api/watchlist/toggle', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ user_id: user.id, movie_id: movie.id })
-                    })
-                    .then(res => res.json())
-                    .then(data => setWatchlist(Array.isArray(data.watchlist) ? data.watchlist : []));
-                } else {
-                    setWatchlist(prev => {
-                        const exists = Array.isArray(prev) && prev.some(m => m && m.id === movie.id);
-                        const updated = exists ? prev.filter(m => m && m.id !== movie.id) : [...(prev || []), movie];
-                        try { 
-                            localStorage.setItem('cinemate_watchlist', JSON.stringify(updated));
-                        } catch (e) {}
-                        return updated;
-                    });
-                }
-            };
-
-            const isInWatchlist = (id) => {
-                if (id === undefined || id === null || !Array.isArray(watchlist)) return false;
-                return watchlist.some(m => m && m.id === id);
-            };
-
             const currentTab = normalizeTab(activeTab);
+            const isGuest = !user;
 
-            // Filtered lists for Movies & TV tabs for immediate client-side rendering
+            // Filtered lists for Movies & TV tabs
             const moviesCatalogList = catalogMovies.filter(m => {
                 const mt = (m.media_type || '').toLowerCase();
                 return mt === 'movie' || mt.includes('movie');
@@ -1335,9 +1625,25 @@
                 return mt === 'tv' || mt.includes('tv') || mt.includes('series');
             });
 
+            // Guest teaser movie limits (Top 10 only)
+            const displayMoviesList = isGuest ? catalogMovies.slice(0, 10) : catalogMovies;
+            const displayMoviesTab = isGuest ? moviesCatalogList.slice(0, 10) : moviesCatalogList;
+            const displayTvTab = isGuest ? tvCatalogList.slice(0, 10) : tvCatalogList;
+
             return (
                 <div class="min-h-screen bg-[#090a0f] text-gray-100 flex selection:bg-[#FF0055] selection:text-white">
                     
+                    {/* First-Time Landing Auth Wall Overlay */}
+                    <CineMateAuthWallOverlay 
+                        isOpen={showAuthWall && !user}
+                        onAuthSuccess={(u) => {
+                            setUser(u);
+                            localStorage.setItem('cinemate_user', JSON.stringify(u));
+                            setShowAuthWall(false);
+                        }}
+                        onContinueGuest={() => setShowAuthWall(false)}
+                    />
+
                     {/* Left Navigation Sidebar */}
                     <LeftVerticalSidebar 
                         activeTab={activeTab}
@@ -1348,16 +1654,25 @@
                         onLogout={handleLogout}
                     />
 
-                    {/* Modals */}
+                    {/* Regular Auth Modal */}
                     <AuthModal 
                         isOpen={showAuthModal}
                         onClose={() => setShowAuthModal(false)}
                         onAuthSuccess={(u) => { 
                             setUser(u); 
                             localStorage.setItem('cinemate_user', JSON.stringify(u)); 
+                            setShowAuthWall(false);
                         }}
                     />
 
+                    {/* Protected Action Pop-up Modal */}
+                    <SignInRequiredModal 
+                        isOpen={showSignInRequiredModal}
+                        onClose={() => setShowSignInRequiredModal(false)}
+                        onOpenAuth={() => setShowAuthModal(true)}
+                    />
+
+                    {/* Category Selector Modal */}
                     <GenreSelectorModal 
                         isOpen={showGenreModal}
                         onClose={() => setShowGenreModal(false)}
@@ -1380,6 +1695,9 @@
                                     onSelectMovie={(id) => setSelectedMovieId(id)}
                                     onToggleWatchlist={handleToggleWatchlist}
                                     isInWatchlist={isInWatchlist}
+                                    isGuest={isGuest}
+                                    onOpenAuth={() => setShowAuthModal(true)}
+                                    onWatchNow={handleWatchNow}
                                 />
                             )}
 
@@ -1417,7 +1735,7 @@
                                         ) : (
                                             <button 
                                                 onClick={() => setShowAuthModal(true)}
-                                                class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white hover:opacity-90 transition shadow-lg flex items-center gap-2"
+                                                class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#FF0055] to-[#7A00FF] text-white hover:opacity-90 transition shadow-lg flex items-center gap-2 pointer-events-auto"
                                             >
                                                 <Icon name="user" class="w-4 h-4" />
                                                 <span>Sign In to Sync Across Devices</span>
@@ -1436,7 +1754,7 @@
                                             </p>
                                             <button
                                                 onClick={() => handleNavClick('search')}
-                                                class="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] text-white font-extrabold text-xs shadow-xl hover:scale-105 transition mt-2 inline-flex items-center gap-2"
+                                                class="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF0055] via-[#E0115F] to-[#7A00FF] text-white font-extrabold text-xs shadow-xl hover:scale-105 transition mt-2 inline-flex items-center gap-2 pointer-events-auto"
                                             >
                                                 <Icon name="search" class="w-4 h-4" />
                                                 <span>Explore Movies & Shows</span>
@@ -1451,10 +1769,13 @@
                                                     onSelectMovie={(id) => setSelectedMovieId(id)}
                                                     onToggleWatchlist={handleToggleWatchlist}
                                                     inWatchlist={true}
+                                                    onWatchNow={handleWatchNow}
                                                 />
                                             ))}
                                         </div>
                                     )}
+
+                                    {isGuest && <GuestLockBanner onOpenAuth={() => setShowAuthModal(true)} />}
                                 </div>
                             )}
 
@@ -1464,29 +1785,32 @@
                                     <div class="border-b border-white/10 pb-4">
                                         <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
                                             <Icon name="film" class="w-8 h-8 text-pink-500" />
-                                            <span>Movies Catalog ({moviesCatalogList.length > 0 ? moviesCatalogList.length : catalogMovies.length})</span>
+                                            <span>Movies Catalog ({displayMoviesTab.length}{isGuest ? ' - Teaser' : ''})</span>
                                         </h1>
                                         <p class="text-xs text-gray-400 mt-1">Trending feature films across Indian & Global OTT platforms on CineMate</p>
                                     </div>
 
-                                    {loadingCatalog && moviesCatalogList.length === 0 ? (
+                                    {loadingCatalog && displayMoviesTab.length === 0 ? (
                                         <div class="p-16 text-center space-y-4 glass-card rounded-3xl">
                                             <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
                                             <p class="text-sm text-gray-400">Loading Movies Catalog...</p>
                                         </div>
                                     ) : (
                                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                            {(moviesCatalogList.length > 0 ? moviesCatalogList : catalogMovies).map((movie, idx) => (
+                                            {displayMoviesTab.map((movie, idx) => (
                                                 <HoverPosterCard 
                                                     key={movie.id || idx}
                                                     movie={movie}
                                                     onSelectMovie={(id) => setSelectedMovieId(id)}
                                                     onToggleWatchlist={handleToggleWatchlist}
                                                     inWatchlist={isInWatchlist(movie.id)}
+                                                    onWatchNow={handleWatchNow}
                                                 />
                                             ))}
                                         </div>
                                     )}
+
+                                    {isGuest && <GuestLockBanner onOpenAuth={() => setShowAuthModal(true)} />}
                                 </div>
                             )}
 
@@ -1496,29 +1820,32 @@
                                     <div class="border-b border-white/10 pb-4">
                                         <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
                                             <Icon name="tv" class="w-8 h-8 text-pink-500" />
-                                            <span>TV & Web Series Catalog ({tvCatalogList.length > 0 ? tvCatalogList.length : catalogMovies.length})</span>
+                                            <span>TV & Web Series Catalog ({displayTvTab.length}{isGuest ? ' - Teaser' : ''})</span>
                                         </h1>
                                         <p class="text-xs text-gray-400 mt-1">Binge-worthy shows & web series across Netflix, Prime Video, JioHotstar</p>
                                     </div>
 
-                                    {loadingCatalog && tvCatalogList.length === 0 ? (
+                                    {loadingCatalog && displayTvTab.length === 0 ? (
                                         <div class="p-16 text-center space-y-4 glass-card rounded-3xl">
                                             <div class="w-10 h-10 border-4 border-[#FF0055] border-t-transparent rounded-full animate-spin mx-auto"></div>
                                             <p class="text-sm text-gray-400">Loading TV Series Catalog...</p>
                                         </div>
                                     ) : (
                                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                            {(tvCatalogList.length > 0 ? tvCatalogList : catalogMovies).map((movie, idx) => (
+                                            {displayTvTab.map((movie, idx) => (
                                                 <HoverPosterCard 
                                                     key={movie.id || idx}
                                                     movie={movie}
                                                     onSelectMovie={(id) => setSelectedMovieId(id)}
                                                     onToggleWatchlist={handleToggleWatchlist}
                                                     inWatchlist={isInWatchlist(movie.id)}
+                                                    onWatchNow={handleWatchNow}
                                                 />
                                             ))}
                                         </div>
                                     )}
+
+                                    {isGuest && <GuestLockBanner onOpenAuth={() => setShowAuthModal(true)} />}
                                 </div>
                             )}
 
@@ -1533,7 +1860,7 @@
                                             </div>
                                             <button 
                                                 onClick={() => setSelectedGenre('ALL')}
-                                                class="text-xs text-gray-400 hover:text-white underline font-semibold"
+                                                class="text-xs text-gray-400 hover:text-white underline font-semibold pointer-events-auto"
                                             >
                                                 Reset to Home Feed
                                             </button>
@@ -1546,6 +1873,7 @@
                                         onSelectMovie={(id) => setSelectedMovieId(id)}
                                         onToggleWatchlist={handleToggleWatchlist}
                                         isInWatchlist={isInWatchlist}
+                                        onWatchNow={handleWatchNow}
                                     />
 
                                     {/* Main Horizontal Movie Rows */}
@@ -1556,34 +1884,45 @@
                                             onSelectMovie={(id) => setSelectedMovieId(id)}
                                             onToggleWatchlist={handleToggleWatchlist}
                                             isInWatchlist={isInWatchlist}
+                                            onWatchNow={handleWatchNow}
                                         />
 
-                                        {/* Matched to You AI Recommendations Row */}
-                                        <VerticalMovieRow 
-                                            title="Matched to You (CineMate AI Recommendations)"
-                                            movies={catalogMovies.length > 0 ? catalogMovies.slice(0, 12) : DEFAULT_HERO_SLIDES}
-                                            onSelectMovie={(id) => setSelectedMovieId(id)}
-                                            onToggleWatchlist={handleToggleWatchlist}
-                                            isInWatchlist={isInWatchlist}
-                                        />
+                                        {/* Guest Lock Banner OR Additional Rows */}
+                                        {isGuest ? (
+                                            <GuestLockBanner onOpenAuth={() => setShowAuthModal(true)} />
+                                        ) : (
+                                            <React.Fragment>
+                                                {/* Matched to You AI Recommendations Row */}
+                                                <VerticalMovieRow 
+                                                    title="Matched to You (CineMate AI Recommendations)"
+                                                    movies={displayMoviesList.length > 0 ? displayMoviesList.slice(0, 12) : DEFAULT_HERO_SLIDES}
+                                                    onSelectMovie={(id) => setSelectedMovieId(id)}
+                                                    onToggleWatchlist={handleToggleWatchlist}
+                                                    isInWatchlist={isInWatchlist}
+                                                    onWatchNow={handleWatchNow}
+                                                />
 
-                                        {/* Blockbuster Row */}
-                                        <VerticalMovieRow 
-                                            title="Blockbuster Movies & Web Series"
-                                            movies={catalogMovies.length >= 24 ? catalogMovies.slice(12, 24) : (catalogMovies.length > 0 ? catalogMovies : DEFAULT_HERO_SLIDES)}
-                                            onSelectMovie={(id) => setSelectedMovieId(id)}
-                                            onToggleWatchlist={handleToggleWatchlist}
-                                            isInWatchlist={isInWatchlist}
-                                        />
+                                                {/* Blockbuster Row */}
+                                                <VerticalMovieRow 
+                                                    title="Blockbuster Movies & Web Series"
+                                                    movies={displayMoviesList.length >= 24 ? displayMoviesList.slice(12, 24) : (displayMoviesList.length > 0 ? displayMoviesList : DEFAULT_HERO_SLIDES)}
+                                                    onSelectMovie={(id) => setSelectedMovieId(id)}
+                                                    onToggleWatchlist={handleToggleWatchlist}
+                                                    isInWatchlist={isInWatchlist}
+                                                    onWatchNow={handleWatchNow}
+                                                />
 
-                                        {/* Popular Catalog Row */}
-                                        <VerticalMovieRow 
-                                            title="Popular on Netflix, Prime Video & JioHotstar"
-                                            movies={catalogMovies.length >= 36 ? catalogMovies.slice(24, 36) : (catalogMovies.length > 0 ? catalogMovies : DEFAULT_HERO_SLIDES)}
-                                            onSelectMovie={(id) => setSelectedMovieId(id)}
-                                            onToggleWatchlist={handleToggleWatchlist}
-                                            isInWatchlist={isInWatchlist}
-                                        />
+                                                {/* Popular Catalog Row */}
+                                                <VerticalMovieRow 
+                                                    title="Popular on Netflix, Prime Video & JioHotstar"
+                                                    movies={displayMoviesList.length >= 36 ? displayMoviesList.slice(24, 36) : (displayMoviesList.length > 0 ? displayMoviesList : DEFAULT_HERO_SLIDES)}
+                                                    onSelectMovie={(id) => setSelectedMovieId(id)}
+                                                    onToggleWatchlist={handleToggleWatchlist}
+                                                    isInWatchlist={isInWatchlist}
+                                                    onWatchNow={handleWatchNow}
+                                                />
+                                            </React.Fragment>
+                                        )}
                                     </div>
                                 </div>
                             )}
@@ -1601,6 +1940,7 @@
                         onSelectMovie={(id) => setSelectedMovieId(id)}
                         onToggleWatchlist={handleToggleWatchlist}
                         isInWatchlist={isInWatchlist}
+                        onWatchNow={handleWatchNow}
                     />
 
                     {/* Mobile Floating Bottom Dock */}
