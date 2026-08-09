@@ -101,7 +101,7 @@
 
     <script type="text/babel">
     {% raw %}
-        const { useState, useEffect, useRef, useMemo } = React;
+        const { useState, useEffect, useRef } = React;
 
         // Fallback Featured Carousel Items
         const DEFAULT_HERO_SLIDES = [
@@ -160,16 +160,6 @@
             'ALL', 'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller'
         ];
 
-        // Mood Categories
-        const MOOD_OPTIONS = [
-            { id: 'happy', emoji: '😊', label: 'Happy', subtitle: 'Joyful & lighthearted comedies', genres: ['Comedy', 'Animation', 'Family'] },
-            { id: 'sad', emoji: '😢', label: 'Sad', subtitle: 'Emotional dramas & comfort', genres: ['Drama', 'Romance'] },
-            { id: 'angry', emoji: '😡', label: 'Adrenaline', subtitle: 'High energy action & thrillers', genres: ['Action', 'Thriller', 'Crime'] },
-            { id: 'bored', emoji: '🥱', label: 'Curious', subtitle: 'Mind-bending Sci-Fi & mystery', genres: ['Sci-Fi', 'Adventure', 'Mystery'] },
-            { id: 'heartbroken', emoji: '💔', label: 'Heartbroken', subtitle: 'Romance & deep healing', genres: ['Romance', 'Drama'] },
-            { id: 'tired', emoji: '😫', label: 'Relaxed', subtitle: 'Slow-paced & beautiful visuals', genres: ['Animation', 'Fantasy'] }
-        ];
-
         // Platform Badge Styling
         function getOTTBadgeStyle(ottName) {
             const name = (ottName || '').toLowerCase();
@@ -182,21 +172,28 @@
             return 'bg-gradient-to-r from-[#0063e5] to-[#6320ee] text-white';
         }
 
-        // 1. LEFT VERTICAL NAVIGATION SIDEBAR (DESKTOP) - 100% RELIABLE CLICK HANDLERS
-        function LeftVerticalSidebar({ activeTab, onNavClick, user, onOpenAuth, onOpenGenre, onOpenMood }) {
+        // Safe Lucide Icon Trigger
+        function refreshLucideIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {}
+        }
+
+        // 1. LEFT VERTICAL NAVIGATION SIDEBAR (DESKTOP)
+        function LeftVerticalSidebar({ activeTab, onNavClick, user, onOpenAuth, onOpenGenre }) {
             const navItems = [
                 { id: 'Home', label: 'Home', icon: 'home' },
                 { id: 'Search', label: 'Search & Explore', icon: 'search' },
                 { id: 'Movies', label: 'Movies', icon: 'film' },
                 { id: 'TV', label: 'TV & Web Series', icon: 'tv' },
-                { id: 'Genres', label: 'Genre Categories', icon: 'grid' },
-                { id: 'Moods', label: 'AI Moods', icon: 'smile' },
+                { id: 'Genres', label: 'Categories', icon: 'grid' },
                 { id: 'My List', label: 'My Space', icon: 'bookmark' },
             ];
 
             return (
                 <aside class="hidden md:flex fixed left-0 top-0 bottom-0 z-50 w-16 md:w-20 glass-sidebar flex-col items-center justify-between py-6">
-                    
                     {/* Brand Logo */}
                     <div 
                         onClick={() => onNavClick('Home')}
@@ -218,8 +215,6 @@
                                     onClick={() => {
                                         if (item.id === 'Genres') {
                                             onOpenGenre();
-                                        } else if (item.id === 'Moods') {
-                                            onOpenMood();
                                         } else {
                                             onNavClick(item.id);
                                         }
@@ -251,9 +246,9 @@
                             <button
                                 onClick={() => onNavClick('My List')}
                                 class="w-9 h-9 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-xs flex items-center justify-center border-2 border-white/20 hover:scale-110 transition shadow-lg"
-                                title={user.name}
+                                title={user.name || user.email}
                             >
-                                {user.name.charAt(0).toUpperCase()}
+                                {(user.name || user.email || 'U').charAt(0).toUpperCase()}
                             </button>
                         ) : (
                             <button
@@ -288,8 +283,8 @@
                     <div class="absolute inset-0 z-0">
                         <img 
                             key={currentMovie.id}
-                            src={currentMovie.poster} 
-                            alt={currentMovie.title} 
+                            src={currentMovie.poster || 'https://images.justwatch.com/poster/326171443/s592/madham.jpg'} 
+                            alt={currentMovie.title || 'Movie'} 
                             class="w-full h-full object-cover object-center filter brightness-90 transition-all duration-700 ease-out transform scale-105"
                         />
                         <div class="absolute inset-0 bg-gradient-to-r from-[#090a0f] via-[#090a0f]/80 to-transparent w-full md:w-3/4"></div>
@@ -307,7 +302,7 @@
                             </div>
 
                             <h1 class="font-heading font-black text-4xl sm:text-6xl md:text-7xl text-white tracking-tight leading-tight drop-shadow-2xl">
-                                {currentMovie.title}
+                                {currentMovie.title || 'Featured Movie'}
                             </h1>
 
                             <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-gray-300">
@@ -319,7 +314,7 @@
                             </div>
 
                             <p class="text-xs sm:text-sm text-gray-300 line-clamp-3 font-light leading-relaxed max-w-xl">
-                                {currentMovie.overview}
+                                {currentMovie.overview || 'Discover top-rated movies and web series tailored for you.'}
                             </p>
 
                             <div class="flex items-center gap-3 pt-2">
@@ -363,7 +358,7 @@
                                     idx === currentIndex ? 'border-blue-500 scale-105 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'
                                 }`}
                             >
-                                <img src={item.thumb || item.poster} alt={item.title} class="w-full h-full object-cover" />
+                                <img src={item.thumb || item.poster} alt={item.title || 'Movie'} class="w-full h-full object-cover" />
                             </div>
                         ))}
                     </div>
@@ -371,9 +366,15 @@
             );
         }
 
-        // 3. JIOHOTSTAR HOVER CARD EXPANSION POPOVER COMPONENT (MATCHING SCREENSHOT 2)
-        function HoverPosterCard({ movie, onSelectMovie, onToggleWatchlist, isInWatchlist, topRank }) {
+        // 3. JIOHOTSTAR HOVER CARD EXPANSION POPOVER COMPONENT (CRASH-PROOF)
+        function HoverPosterCard({ movie, onSelectMovie, onToggleWatchlist, inWatchlist, topRank }) {
             const [isHovered, setIsHovered] = useState(false);
+
+            if (!movie) return null;
+
+            const genreLabel = movie.genre_list && Array.isArray(movie.genre_list) && movie.genre_list.length > 0 
+                ? movie.genre_list[0] 
+                : (movie.genre || 'Drama');
 
             return (
                 <div 
@@ -383,7 +384,12 @@
                     class="relative aspect-[2/3] w-full cursor-pointer group/card"
                 >
                     <div class="w-full h-full rounded-2xl overflow-hidden glass-card border border-white/10 bg-[#141622] relative shadow-xl">
-                        <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover group-hover/card:scale-105 transition duration-300" loading="lazy" />
+                        <img 
+                            src={movie.poster || 'https://images.justwatch.com/poster/326171443/s592/madham.jpg'} 
+                            alt={movie.title || 'Title'} 
+                            class="w-full h-full object-cover group-hover/card:scale-105 transition duration-300" 
+                            loading="lazy" 
+                        />
 
                         <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
                             {topRank ? (
@@ -392,7 +398,7 @@
                                 </span>
                             ) : (
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-black/70 backdrop-blur-md text-amber-400 border border-white/10 flex items-center gap-0.5">
-                                    ★ {movie.rating}
+                                    ★ {movie.rating || 8.5}
                                 </span>
                             )}
 
@@ -402,14 +408,14 @@
                         </div>
 
                         <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black via-black/40 to-transparent">
-                            <h4 class="font-heading font-bold text-xs text-white line-clamp-1">{movie.title}</h4>
+                            <h4 class="font-heading font-bold text-xs text-white line-clamp-1">{movie.title || 'Movie Title'}</h4>
                         </div>
                     </div>
 
                     {isHovered && (
                         <div class="hidden sm:block absolute bottom-0 left-1/2 -translate-x-1/2 w-72 md:w-80 bg-[#1c1e27] border border-white/20 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 pointer-events-auto">
                             <div class="relative h-40 w-full bg-[#090a0f]">
-                                <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover object-top filter brightness-90" />
+                                <img src={movie.poster || 'https://images.justwatch.com/poster/326171443/s592/madham.jpg'} alt={movie.title} class="w-full h-full object-cover object-top filter brightness-90" />
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#1c1e27] via-transparent to-transparent"></div>
                                 <div class="absolute bottom-2 left-3 right-3">
                                     <h3 class="font-heading font-black text-base text-white line-clamp-1 drop-shadow-md">{movie.title}</h3>
@@ -431,10 +437,10 @@
 
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onToggleWatchlist(movie); }}
-                                        class={`p-2 rounded-xl border transition ${isInWatchlist ? 'bg-blue-600 border-blue-500 text-white' : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'}`}
+                                        class={`p-2 rounded-xl border transition ${inWatchlist ? 'bg-blue-600 border-blue-500 text-white' : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'}`}
                                         title="Watchlist"
                                     >
-                                        <i data-lucide={isInWatchlist ? "check" : "plus"} class="w-4 h-4"></i>
+                                        <i data-lucide={inWatchlist ? "check" : "plus"} class="w-4 h-4"></i>
                                     </button>
                                 </div>
 
@@ -443,9 +449,9 @@
                                     <span>•</span>
                                     <span class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-gray-200">U/A 13+</span>
                                     <span>•</span>
-                                    <span class="text-amber-400">★ {movie.rating}</span>
+                                    <span class="text-amber-400">★ {movie.rating || 8.5}</span>
                                     <span>•</span>
-                                    <span class="text-gray-400">{movie.genre_list ? movie.genre_list[0] : movie.genre}</span>
+                                    <span class="text-gray-400">{genreLabel}</span>
                                 </div>
 
                                 <p class="text-[11px] text-gray-300 line-clamp-3 font-light leading-relaxed">
@@ -500,7 +506,7 @@
                                     movie={movie}
                                     onSelectMovie={onSelectMovie}
                                     onToggleWatchlist={onToggleWatchlist}
-                                    isInWatchlist={isInWatchlist(movie.id)}
+                                    inWatchlist={isInWatchlist(movie.id)}
                                 />
                             </div>
                         ))}
@@ -537,7 +543,7 @@
                                         movie={movie}
                                         onSelectMovie={onSelectMovie}
                                         onToggleWatchlist={onToggleWatchlist}
-                                        isInWatchlist={isInWatchlist(movie.id)}
+                                        inWatchlist={isInWatchlist(movie.id)}
                                         topRank={index + 1}
                                     />
                                 </div>
@@ -548,7 +554,7 @@
             );
         }
 
-        // 6. SEARCH & EXPLORE SCREEN (AUTO-FOCUS INPUT WITH IMMEDIATE SEARCH RESULTS)
+        // 6. SEARCH & EXPLORE SCREEN
         function SearchExploreScreen({ search, setSearch, catalogMovies, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const searchInputRef = useRef(null);
 
@@ -560,7 +566,6 @@
 
             return (
                 <div class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-8 animate-in fade-in duration-300">
-                    
                     {/* Full Width Search Bar */}
                     <div class="relative w-full">
                         <i data-lucide="search" class="w-6 h-6 text-blue-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -569,7 +574,7 @@
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Type movie name, actors, directors, genres..."
+                            placeholder="Search by title, genre, actor..."
                             class="w-full py-4 pl-14 pr-12 rounded-2xl bg-[#1c1e2b] text-white placeholder-gray-400 text-base md:text-lg border border-white/10 focus:outline-none focus:border-blue-500 shadow-2xl transition"
                         />
                         {search && (
@@ -581,14 +586,14 @@
 
                     <div class="space-y-4">
                         <h2 class="font-heading font-black text-xl md:text-2xl text-white tracking-tight">
-                            {search ? `Search Results for "${search}" (${catalogMovies.length})` : 'Trending & Popular in India'}
+                            {search ? `Search Results for "${search}" (${catalogMovies.length})` : 'Explore Multi-OTT Movies & Shows'}
                         </h2>
 
                         {catalogMovies.length === 0 ? (
                             <div class="p-16 text-center space-y-3 glass-card rounded-3xl">
-                                <i data-lucide="search-x" class="w-12 h-12 text-gray-500 mx-auto"></i>
-                                <h3 class="font-heading font-bold text-lg text-white">No Movies Found</h3>
-                                <p class="text-xs text-gray-400 max-w-sm mx-auto">Try searching for different keywords like "Action", "Avatar", "Oppenheimer", "Comedy", etc.</p>
+                                <i data-lucide="search" class="w-12 h-12 text-gray-500 mx-auto"></i>
+                                <h3 class="font-heading font-bold text-lg text-white">No Results Found</h3>
+                                <p class="text-xs text-gray-400 max-w-sm mx-auto">Try typing another keyword like "Oppenheimer", "Action", "Drama", "Breaking Bad", etc.</p>
                             </div>
                         ) : (
                             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -598,7 +603,7 @@
                                         movie={movie}
                                         onSelectMovie={onSelectMovie}
                                         onToggleWatchlist={onToggleWatchlist}
-                                        isInWatchlist={isInWatchlist(movie.id)}
+                                        inWatchlist={isInWatchlist(movie.id)}
                                     />
                                 ))}
                             </div>
@@ -644,41 +649,7 @@
             );
         }
 
-        // 8. MOOD MODAL
-        function MoodSelectorModal({ isOpen, onClose, onSelectMood }) {
-            if (!isOpen) return null;
-
-            return (
-                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-200">
-                    <div class="relative w-full max-w-lg bg-[#141622] border border-white/15 rounded-3xl p-6 md:p-8 shadow-2xl my-auto text-center space-y-6">
-                        <button onClick={onClose} class="absolute top-4 right-4 p-2 rounded-full bg-white/5 text-gray-400 hover:text-white">
-                            <i data-lucide="x" class="w-5 h-5"></i>
-                        </button>
-
-                        <div class="space-y-1.5 pt-2">
-                            <h2 class="font-heading font-black text-2xl text-white">Feeling a certain way?</h2>
-                            <p class="text-xs text-gray-400">Pick your mood to get instant recommendations</p>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3.5">
-                            {MOOD_OPTIONS.map((m) => (
-                                <div
-                                    key={m.id}
-                                    onClick={() => { onSelectMood(m); onClose(); }}
-                                    class="group p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-blue-500 hover:bg-blue-600/10 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center text-center space-y-1.5"
-                                >
-                                    <span class="text-4xl group-hover:scale-125 transition-transform duration-200">{m.emoji}</span>
-                                    <h4 class="font-heading font-bold text-sm text-white">{m.label}</h4>
-                                    <p class="text-[10px] text-gray-400">{m.subtitle}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        // 9. FOOTER
+        // 8. FOOTER
         function StreamPulseFooter() {
             return (
                 <footer class="bg-[#090a0f] border-t border-white/10 pt-12 pb-16 px-6 md:px-16 text-gray-400 text-xs mt-16">
@@ -728,8 +699,8 @@
             );
         }
 
-        // 10. MOBILE FLOATING BOTTOM DOCK
-        function MobileBottomDock({ activeTab, onNavClick, user, onOpenAuth }) {
+        // 9. MOBILE FLOATING BOTTOM DOCK
+        function MobileBottomDock({ activeTab, onNavClick }) {
             return (
                 <div class="block md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
                     <div class="glass-dock px-6 py-3 rounded-full shadow-2xl flex items-center gap-7">
@@ -755,7 +726,7 @@
             );
         }
 
-        // 11. MOVIE DETAIL MODAL
+        // 10. MOVIE DETAIL MODAL
         function MovieDetailsModal({ movieId, onClose, onSelectMovie, onToggleWatchlist, isInWatchlist }) {
             const [movie, setMovie] = useState(null);
             const [recommendations, setRecommendations] = useState([]);
@@ -779,7 +750,7 @@
             }, [movieId]);
 
             useEffect(() => {
-                setTimeout(() => lucide.createIcons(), 100);
+                refreshLucideIcons();
             }, [movie, recommendations]);
 
             if (movieId === null) return null;
@@ -799,7 +770,7 @@
                         ) : (
                             <div class="overflow-y-auto hide-scrollbar flex-1">
                                 <div class="relative w-full h-80 bg-[#090a0f]">
-                                    <img src={movie.poster} alt={movie.title} class="w-full h-full object-cover object-top opacity-80" />
+                                    <img src={movie.poster || 'https://images.justwatch.com/poster/326171443/s592/madham.jpg'} alt={movie.title} class="w-full h-full object-cover object-top opacity-80" />
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#141622] via-[#141622]/40 to-transparent"></div>
                                 </div>
 
@@ -810,7 +781,7 @@
                                         <span>•</span>
                                         <span class="text-amber-400 font-extrabold flex items-center gap-1">
                                             <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
-                                            IMDb {movie.rating}
+                                            IMDb {movie.rating || 8.5}
                                         </span>
                                     </div>
 
@@ -840,7 +811,7 @@
                                         </div>
                                     </div>
 
-                                    {/* AI RECOMMENDATIONS WITH HOVER CARDS */}
+                                    {/* AI RECOMMENDATIONS */}
                                     {recommendations.length > 0 && (
                                         <div class="pt-6 border-t border-white/10 space-y-4">
                                             <h3 class="font-heading font-bold text-base text-white flex items-center gap-2">
@@ -854,7 +825,7 @@
                                                         movie={rec}
                                                         onSelectMovie={onSelectMovie}
                                                         onToggleWatchlist={onToggleWatchlist}
-                                                        isInWatchlist={isInWatchlist(rec.id)}
+                                                        inWatchlist={isInWatchlist(rec.id)}
                                                     />
                                                 ))}
                                             </div>
@@ -868,7 +839,7 @@
             );
         }
 
-        // 12. AUTH MODAL
+        // 11. AUTH MODAL
         function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             const [isSignUp, setIsSignUp] = useState(false);
             const [name, setName] = useState('');
@@ -984,12 +955,11 @@
             );
         }
 
-        // 13. MAIN APPLICATION COMPONENT
+        // 12. MAIN APPLICATION COMPONENT
         function App() {
             const [activeTab, setActiveTab] = useState('Home');
             const [search, setSearch] = useState('');
             const [selectedGenre, setSelectedGenre] = useState('ALL');
-            const [selectedMood, setSelectedMood] = useState(null);
             const [user, setUser] = useState(null);
             const [watchlist, setWatchlist] = useState([]);
             const [catalogMovies, setCatalogMovies] = useState([]);
@@ -997,7 +967,6 @@
             const [selectedMovieId, setSelectedMovieId] = useState(null);
             const [showAuthModal, setShowAuthModal] = useState(false);
             const [showGenreModal, setShowGenreModal] = useState(false);
-            const [showMoodModal, setShowMoodModal] = useState(false);
 
             // Synchronize User
             useEffect(() => {
@@ -1012,7 +981,8 @@
                 if (user && user.id) {
                     fetch(`/api/watchlist?user_id=${user.id}`)
                         .then(res => res.json())
-                        .then(data => setWatchlist(data.watchlist || []));
+                        .then(data => setWatchlist(data.watchlist || []))
+                        .catch(() => setWatchlist([]));
                 } else {
                     try {
                         const saved = localStorage.getItem('streampulse_watchlist');
@@ -1024,45 +994,39 @@
             // Central Navigation & Filter Handler
             const handleNavClick = (tabId) => {
                 setActiveTab(tabId);
-                // Clear active text search & filter overrides when clicking primary tabs
-                if (tabId === 'Home') {
-                    setSearch('');
-                    setSelectedGenre('ALL');
-                    setSelectedMood(null);
-                } else if (tabId === 'Movies' || tabId === 'TV') {
-                    setSearch('');
-                    setSelectedGenre('ALL');
-                    setSelectedMood(null);
-                }
+                setSearch('');
+                setSelectedGenre('ALL');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             };
 
             // Fetch Main Movies & Top 10 with filter handling
             useEffect(() => {
                 const mediaFilter = activeTab === 'Movies' ? 'movie' : activeTab === 'TV' ? 'tv' : 'all';
-                const moodGenre = selectedMood ? selectedMood.genres.join(',') : (selectedGenre === 'ALL' ? 'all' : selectedGenre);
 
                 const params = new URLSearchParams({
                     media_type: mediaFilter,
                     search: search,
-                    genre: moodGenre || 'all',
+                    genre: selectedGenre === 'ALL' ? 'all' : selectedGenre,
                     limit: 36
                 });
 
                 fetch(`/api/movies?${params.toString()}`)
                     .then(res => res.json())
-                    .then(data => setCatalogMovies(data.movies || []));
+                    .then(data => setCatalogMovies(data.movies || []))
+                    .catch(() => setCatalogMovies([]));
 
                 fetch('/api/top10')
                     .then(res => res.json())
-                    .then(topData => setTop10Movies(topData.top_10 || []));
-            }, [activeTab, search, selectedGenre, selectedMood]);
+                    .then(topData => setTop10Movies(topData.top_10 || []))
+                    .catch(() => setTop10Movies([]));
+            }, [activeTab, search, selectedGenre]);
 
             useEffect(() => {
-                setTimeout(() => lucide.createIcons(), 100);
-            }, [activeTab, catalogMovies, top10Movies, user]);
+                refreshLucideIcons();
+            }, [activeTab, catalogMovies, top10Movies, user, watchlist]);
 
             const handleToggleWatchlist = (movie) => {
+                if (!movie || !movie.id) return;
                 if (user && user.id) {
                     fetch('/api/watchlist/toggle', {
                         method: 'POST',
@@ -1081,7 +1045,10 @@
                 }
             };
 
-            const isInWatchlist = (id) => watchlist.some(m => m.id === id);
+            const isInWatchlist = (id) => {
+                if (!id || !Array.isArray(watchlist)) return false;
+                return watchlist.some(m => m && m.id === id);
+            };
 
             return (
                 <div class="min-h-screen bg-[#090a0f] text-gray-100 flex selection:bg-blue-600 selection:text-white">
@@ -1093,7 +1060,6 @@
                         user={user}
                         onOpenAuth={() => setShowAuthModal(true)}
                         onOpenGenre={() => setShowGenreModal(true)}
-                        onOpenMood={() => setShowMoodModal(true)}
                     />
 
                     {/* Modals */}
@@ -1107,13 +1073,7 @@
                         isOpen={showGenreModal}
                         onClose={() => setShowGenreModal(false)}
                         selectedGenre={selectedGenre}
-                        onSelectGenre={(g) => { setSelectedGenre(g); setSelectedMood(null); }}
-                    />
-
-                    <MoodSelectorModal 
-                        isOpen={showMoodModal}
-                        onClose={() => setShowMoodModal(false)}
-                        onSelectMood={(m) => { setSelectedMood(m); setSelectedGenre('ALL'); }}
+                        onSelectGenre={(g) => setSelectedGenre(g)}
                     />
 
                     {/* Main Workspace Body */}
@@ -1130,22 +1090,32 @@
                             />
                         ) : activeTab === 'My List' ? (
                             /* My Space / Watchlist View */
-                            <div class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-6">
-                                <div class="border-b border-white/10 pb-4">
-                                    <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
-                                        <i data-lucide="bookmark" class="w-8 h-8 text-blue-500"></i>
-                                        <span>My Space</span>
-                                    </h1>
-                                    <p class="text-xs text-gray-400 mt-1">
-                                        {user ? `Saved watchlist titles for ${user.email}` : 'Saved titles stored locally'}
-                                    </p>
+                            <div class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-6 animate-in fade-in duration-300">
+                                <div class="border-b border-white/10 pb-4 flex items-center justify-between">
+                                    <div>
+                                        <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
+                                            <i data-lucide="bookmark" class="w-8 h-8 text-blue-500"></i>
+                                            <span>My Space</span>
+                                        </h1>
+                                        <p class="text-xs text-gray-400 mt-1">
+                                            {user ? `Saved watchlist titles for ${user.email}` : 'Saved titles stored in local space'}
+                                        </p>
+                                    </div>
+                                    {!user && (
+                                        <button 
+                                            onClick={() => setShowAuthModal(true)}
+                                            class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 transition shadow-lg"
+                                        >
+                                            Sign In to Sync Across Devices
+                                        </button>
+                                    )}
                                 </div>
 
                                 {watchlist.length === 0 ? (
                                     <div class="p-16 text-center space-y-4 glass-card rounded-3xl my-8">
-                                        <i data-lucide="plus" class="w-12 h-12 text-gray-500 mx-auto"></i>
+                                        <i data-lucide="bookmark" class="w-12 h-12 text-gray-500 mx-auto"></i>
                                         <h3 class="font-heading font-bold text-xl text-white">Your Watchlist is Empty</h3>
-                                        <p class="text-xs text-gray-400 max-w-sm mx-auto">Click [+] on any title to save it to My Space.</p>
+                                        <p class="text-xs text-gray-400 max-w-sm mx-auto">Click [+] on any movie or show card to save it to My Space.</p>
                                     </div>
                                 ) : (
                                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -1155,41 +1125,75 @@
                                                 movie={movie}
                                                 onSelectMovie={(id) => setSelectedMovieId(id)}
                                                 onToggleWatchlist={handleToggleWatchlist}
-                                                isInWatchlist={true}
+                                                inWatchlist={true}
                                             />
                                         ))}
                                     </div>
                                 )}
                             </div>
-                        ) : (
-                            /* Home / Feed / Movies / TV Views */
-                            <>
-                                {/* Dynamic Active Filter / Category Header Pill */}
-                                <div class="max-w-7xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
-                                    <div class="flex items-center gap-2.5 bg-blue-600/30 border border-blue-500/40 px-4 py-2 rounded-full text-xs text-white shadow-lg">
-                                        <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-                                        <span>
-                                            {selectedMood 
-                                                ? `${selectedMood.emoji} Mood Filter: ${selectedMood.label}` 
-                                                : selectedGenre !== 'ALL' 
-                                                ? `Category Filter: ${selectedGenre}` 
-                                                : activeTab === 'Movies' 
-                                                ? '🎬 Category: Movies Only' 
-                                                : activeTab === 'TV' 
-                                                ? '📺 Category: TV & Web Series Only' 
-                                                : '⚡ StreamPulse Home'}
-                                        </span>
-                                    </div>
+                        ) : activeTab === 'Movies' ? (
+                            /* Movies Only Grid View */
+                            <div class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-6 animate-in fade-in duration-300">
+                                <div class="border-b border-white/10 pb-4">
+                                    <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
+                                        <i data-lucide="film" class="w-8 h-8 text-blue-500"></i>
+                                        <span>Movies Catalog ({catalogMovies.length})</span>
+                                    </h1>
+                                    <p class="text-xs text-gray-400 mt-1">Trending feature films across Indian & Global OTT platforms</p>
+                                </div>
 
-                                    {(selectedGenre !== 'ALL' || selectedMood || activeTab !== 'Home') && (
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    {catalogMovies.map((movie) => (
+                                        <HoverPosterCard 
+                                            key={movie.id}
+                                            movie={movie}
+                                            onSelectMovie={(id) => setSelectedMovieId(id)}
+                                            onToggleWatchlist={handleToggleWatchlist}
+                                            inWatchlist={isInWatchlist(movie.id)}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ) : activeTab === 'TV' ? (
+                            /* TV & Web Series Only Grid View */
+                            <div class="max-w-7xl mx-auto px-6 md:px-12 pt-8 pb-16 space-y-6 animate-in fade-in duration-300">
+                                <div class="border-b border-white/10 pb-4">
+                                    <h1 class="font-heading font-black text-3xl text-white flex items-center gap-3">
+                                        <i data-lucide="tv" class="w-8 h-8 text-blue-500"></i>
+                                        <span>TV & Web Series Catalog ({catalogMovies.length})</span>
+                                    </h1>
+                                    <p class="text-xs text-gray-400 mt-1">Binge-worthy shows & web series across Netflix, Prime Video, JioHotstar</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    {catalogMovies.map((movie) => (
+                                        <HoverPosterCard 
+                                            key={movie.id}
+                                            movie={movie}
+                                            onSelectMovie={(id) => setSelectedMovieId(id)}
+                                            onToggleWatchlist={handleToggleWatchlist}
+                                            inWatchlist={isInWatchlist(movie.id)}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            /* Home View */
+                            <>
+                                {selectedGenre !== 'ALL' && (
+                                    <div class="max-w-7xl mx-auto px-6 pt-6 pb-2 flex items-center justify-between">
+                                        <div class="flex items-center gap-2.5 bg-blue-600/30 border border-blue-500/40 px-4 py-2 rounded-full text-xs text-white shadow-lg">
+                                            <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                            <span>Category Filter: {selectedGenre}</span>
+                                        </div>
                                         <button 
                                             onClick={() => handleNavClick('Home')}
                                             class="text-xs text-gray-400 hover:text-white underline font-semibold"
                                         >
                                             Reset to Home Feed
                                         </button>
-                                    )}
-                                </div>
+                                    </div>
+                                )}
 
                                 {/* Auto-Rotating Live Hero Slider */}
                                 <StreamPulseHeroSlider 
@@ -1220,7 +1224,7 @@
 
                                     {/* Blockbuster Row */}
                                     <VerticalMovieRow 
-                                        title={activeTab === 'Movies' ? 'Trending Movies' : activeTab === 'TV' ? 'Popular Web Series' : 'Blockbuster Movies & Web Series'}
+                                        title="Blockbuster Movies & Web Series"
                                         movies={catalogMovies.slice(12, 24)}
                                         onSelectMovie={(id) => setSelectedMovieId(id)}
                                         onToggleWatchlist={handleToggleWatchlist}
@@ -1256,8 +1260,6 @@
                     <MobileBottomDock 
                         activeTab={activeTab}
                         onNavClick={handleNavClick}
-                        user={user}
-                        onOpenAuth={() => setShowAuthModal(true)}
                     />
                 </div>
             );
@@ -1266,7 +1268,7 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
 
-        setTimeout(() => lucide.createIcons(), 100);
+        refreshLucideIcons();
     {% endraw %}
     </script>
 </body>
